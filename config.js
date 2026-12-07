@@ -2,6 +2,9 @@
 // Fill these in by following SETUP.md. Everything here is safe to be public:
 // secret keys go ONLY into Supabase "Edge Function secrets", never into this file.
 window.EVOLVE_CONFIG = {
+  // The app's name, shown everywhere (title, logo, opening screen, calendar reminders)
+  appName: 'Project Evolve',
+
   // Supabase → Project Settings → API
   supabaseUrl: '',          // e.g. 'https://abcdefghijkl.supabase.co'
   supabaseAnonKey: '',      // the "anon public" key

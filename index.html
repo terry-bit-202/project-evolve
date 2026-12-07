@@ -4,315 +4,475 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Project Evolve</title>
-<meta name="description" content="Project Evolve: track your monthly credits, get reminded before payments, and plan what you can save for.">
-<meta name="theme-color" content="#0b5d63">
+<meta name="description" content="Track your monthly credits, get reminded before every payment, and plan what you can save for.">
+<meta name="theme-color" content="#2448d8">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Evolve">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a calm, trustworthy money tool for anyone; plain words, big numbers
-   IDEA a bank's payment schedule card: the next deduction printed large, months ruled below
-   PICTURE next payment as a large figure + 12-month bars of money leaving the account, falling as credits end
-   COLOUR white ground, ink #14161a, deep teal #0b5d63 leading, mint #7fd6cf from the logo, red #b4321f for "due soon"
-   TYPE Libre Caslon Text for titles and figures + Inter for everything else
-   LAYOUT logged out: pitch + pricing left, sign-up card right; logged in: next payment + reminders left, bars right */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e9eef0);--soft:light-dark(#5b6168,#9aa6ab);--rule:light-dark(#e2e4e6,#24302f);--panel:light-dark(#f4f7f7,#131d1f);--teal:light-dark(#0b5d63,#4fb3b9);--tealbg:light-dark(#e3f0f0,#12302f);--mint:#7fd6cf;--red:light-dark(#b4321f,#ff7b68);--redbg:light-dark(#fbe9e5,#3a1a15);--amber:light-dark(#8a5a00,#f0b64a);--on:light-dark(#fff,#0d1416)}
+/* VOICE everyday money tool: confident, friendly, plain words, big numbers
+   IDEA a modern bank app: cobalt brand band, white working surfaces, coral only for "money leaving soon", mint for savings
+   PICTURE landing: a phone showing the live app on a full-bleed cobalt hero; app: the overview tiles + 12-month bars
+   COLOUR cobalt #2448d8 leads, ink #0e1530, coral #ff5a36 accent for due payments, mint #0fa47a for savings; night #0b1020
+   TYPE Plus Jakarta Sans 800 for titles and figures + Inter for text
+   LAYOUT opening screen, then a website with a top menu; inside: top menu bar with every section, drawer on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#0e1530,#e8ecf8);--soft:light-dark(#5d6680,#9aa3bd);--rule:light-dark(#e3e7f2,#232b47);--surf:light-dark(#f3f5fc,#121935);--brand:light-dark(#2448d8,#6b8bff);--brand2:#2448d8;--brandbg:light-dark(#e8edff,#1a2350);--coral:light-dark(#e0461f,#ff7a5c);--coralbg:light-dark(#fff0ea,#3a1d18);--mint:light-dark(#0a8f69,#3fd6a5);--mintbg:light-dark(#e3f7ef,#11302a);--amber:light-dark(#9a6200,#f4b740);--on:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-.sm{display:none}
 html,body{margin:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Libre Caslon Text",Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0}
-h2{font-size:24px;margin-bottom:6px}
-h3{margin:0;font-size:18px}
+h1,h2,h3,.big,.num{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+h1{line-height:1.05}h2{font-size:26px;line-height:1.15}h3{font-size:18px;line-height:1.25}
 p{margin:0}
-a{color:var(--teal)}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header{border-bottom:1px solid var(--rule);background:var(--bg);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
-.top{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-block:12px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand img{width:40px;height:40px;flex:none}
-.brand b{font:700 22px/1 "Libre Caslon Text",Georgia,serif;letter-spacing:-.02em;display:block}
-.brand small{font-size:13px;color:var(--soft)}
-nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav a{padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center;white-space:nowrap}
-nav a[aria-current]{background:var(--teal);color:var(--on)}
-.acct{display:flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px 6px 6px}
-.acct i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--tealbg);color:var(--teal);font-style:normal;font-weight:700}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.plan:focus-within{outline:3px solid var(--teal);outline-offset:2px}
-main{padding-block:28px 56px}
-.view{display:none}.view.on{display:block}
-.note{background:var(--tealbg);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.note.red{background:var(--redbg)}
-.note p{flex:1 1 260px}
-.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:stretch}
-.stackc{display:grid;gap:24px;align-content:start}
-.card{border:1px solid var(--rule);border-radius:14px;padding:22px;background:var(--bg)}
-.panel{background:var(--panel);border-radius:14px;padding:22px}
+a{color:var(--brand)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .lbl{color:var(--soft);font-size:14px}
-.big{font-size:clamp(40px,7vw,64px);font-weight:700;margin:6px 0}
-.when{font-size:20px;font-weight:600}
-.due{color:var(--red)}.ok{color:var(--teal)}.warn{color:var(--amber)}
 .nw{white-space:nowrap}
-button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--teal);border-color:var(--teal);color:var(--on)}
-button.link{border:0;background:none;color:var(--teal);padding:8px 6px;min-height:36px}
-button.danger{color:var(--red)}
-button:hover{filter:brightness(.96)}
+.due{color:var(--coral)}.ok{color:var(--mint)}.warn{color:var(--amber)}
+button,.btn{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.pri,.btn.pri{background:var(--brand2);border-color:var(--brand2);color:#fff}
+button.white,.btn.white{background:#fff;border-color:#fff;color:#16245e}
+button.ghost{background:transparent;border-color:transparent}
+button.link{border:0;background:none;color:var(--brand);padding:8px 4px;min-height:36px}
+button.danger{color:var(--coral)}
+button:hover,.btn:hover{filter:brightness(.95)}
 button:disabled{opacity:.55;cursor:default}
-.wide{width:100%}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.plan:focus-within{outline:3px solid var(--brand);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:240px;margin-top:18px}
+.wide{width:100%}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font:800 20px/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.logo img{width:36px;height:36px;flex:none}
+
+/* ---------- opening screen ---------- */
+#splash{position:fixed;inset:0;z-index:50;background:#2448d8;color:#fff;display:grid;place-items:center;transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+#splash div{display:grid;justify-items:center;gap:16px}
+#splash img{width:88px;height:88px;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#splash b{font:800 30px "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}
+#splash small{opacity:.8;font-size:15px}
+@media(prefers-reduced-motion:no-preference){#splash div{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.96)}}}
+
+/* ---------- top menus ---------- */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
+.menu{display:flex;gap:4px;margin:0 auto 0 12px}
+.menu a{padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;white-space:nowrap}
+.menu a:hover{background:var(--surf)}
+.menu a[aria-current]{background:var(--brandbg);color:var(--brand)}
+.burger{display:none;margin-left:auto;padding:10px}
+.burger svg{width:24px;height:24px}
+.avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand2);color:#fff;font-weight:700;border:0;padding:0;min-height:40px}
+.acctwrap{position:relative;display:flex;align-items:center;gap:10px}
+.dropdown{position:absolute;right:0;top:52px;background:var(--bg);border:1px solid var(--rule);border-radius:14px;box-shadow:0 16px 40px rgba(14,21,48,.16);padding:8px;min-width:240px;z-index:30}
+.dropdown button{width:100%;justify-content:flex-start;border:0;background:none;border-radius:10px}
+.dropdown button:hover{background:var(--surf)}
+.dropdown .who{padding:10px 14px 12px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.drawer{position:fixed;inset:0;z-index:40;background:rgba(10,16,40,.45);display:flex;justify-content:flex-end}
+.drawer nav{width:min(320px,86vw);height:100%;background:var(--bg);padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px;overflow:auto}
+.drawer nav a,.drawer nav button{display:flex;justify-content:flex-start;padding:14px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:600;font-size:17px;border:0;background:none;width:100%}
+.drawer nav a[aria-current]{background:var(--brandbg);color:var(--brand)}
+.drawer hr{border:0;border-top:1px solid var(--rule);margin:8px 0;width:100%}
+
+/* ---------- landing ---------- */
+.hero{background:#2448d8;color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:56px 0}
+.hero h1{font-size:clamp(38px,5.4vw,62px);font-weight:800;text-wrap:balance}
+.hero .sub{font-size:19px;opacity:.9;margin:20px 0 28px;max-width:34em}
+.hero .trust{display:flex;gap:18px;flex-wrap:wrap;margin:26px 0 56px;font-size:14px;opacity:.85}
+.phone{justify-self:center;width:300px;max-width:100%;background:#0e1530;border-radius:40px 40px 0 0;padding:12px 12px 0;box-shadow:0 30px 80px rgba(0,0,0,.35);align-self:end}
+.screen{background:#fff;color:#0e1530;border-radius:30px 30px 0 0;padding:22px 16px 20px;min-height:430px}
+.screen .tile{background:#2448d8;color:#fff;border-radius:18px;padding:16px}
+.screen .tile b{display:block;font:800 36px "Plus Jakarta Sans",sans-serif;margin:2px 0}
+.screen .mini{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:90px;margin:16px 2px 10px}
+.screen .mini i{display:block;background:#c7d3ff;border-radius:5px 5px 0 0}.screen .mini i:first-child{background:#ff5a36}
+.screen .li{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e3e7f2;font-size:14px}
+.screen .li span{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#e8edff;color:#2448d8}
+.screen .li svg{width:20px;height:20px}
+.sect{padding-block:clamp(48px,7vw,88px)}
+.sect.alt{background:var(--surf)}
+.sect h2{font-size:clamp(28px,3.6vw,40px);text-wrap:balance}
+.sect .intro{color:var(--soft);font-size:18px;max-width:40em;margin-top:10px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.feat{background:var(--bg);border:1px solid var(--rule);border-radius:18px;padding:24px}
+.sect.alt .feat{border-color:transparent}
+.feat .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--brandbg);color:var(--brand);margin-bottom:16px}
+.feat .ic svg{width:26px;height:26px}
+.feat p{color:var(--soft);margin-top:6px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px;counter-reset:h}
+.how div{counter-increment:h;border-top:3px solid var(--brand2);padding-top:18px}
+.how div::before{content:counter(h);font:800 44px/1 "Plus Jakarta Sans",sans-serif;color:var(--brand);display:block;margin-bottom:10px}
+.how p{color:var(--soft);margin-top:6px}
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px;max-width:860px}
+.price{border:1px solid var(--rule);border-radius:20px;padding:28px;background:var(--bg)}
+.price.pro{background:#2448d8;color:#fff;border-color:#2448d8}
+.price .num{font-size:44px;font-weight:800;margin:10px 0 2px}
+.price ul{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:10px}
+.price li{padding-left:28px;position:relative}
+.price li::before{content:"";position:absolute;left:2px;top:.3em;width:14px;height:8px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);color:var(--mint)}
+.price.pro li::before{color:#9ff0cf}
+.price.pro .lbl{color:#d7defc}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--brandbg);color:var(--brand);white-space:nowrap}
+.tag.coral{background:var(--coralbg);color:var(--coral)}
+.tag.mint{background:var(--mintbg);color:var(--mint)}
+.tag.gold{background:#ffe7a3;color:#5a4100}
+.faq{max-width:820px;margin-top:28px}
+.faq details{border-bottom:1px solid var(--rule);padding:18px 0}
+.faq summary{font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";font-size:24px;line-height:1;color:var(--brand)}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--soft);margin-top:10px}
+.cta{background:#0e1530;color:#fff;text-align:center}
+.cta h2{color:#fff}
+.cta p{opacity:.8;margin:12px auto 26px;max-width:32em}
+
+/* ---------- app ---------- */
+main.app{padding-block:28px 64px}
+.view{display:none}.view.on{display:block}
+.pagehead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.pagehead h1{font-size:clamp(28px,3.4vw,38px);font-weight:800}
+.note{background:var(--brandbg);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.note.coral{background:var(--coralbg)}
+.note p{flex:1 1 260px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{border-radius:18px;padding:20px;background:var(--surf)}
+.tile.hero2{background:#2448d8;color:#fff}
+.tile.hero2 .lbl{color:#d7defc}
+.tile .num{font-size:clamp(28px,3vw,36px);font-weight:800;margin:6px 0 2px;white-space:nowrap}
+.tile.hero2.soon{background:#e0461f}
+.grid2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px;margin-top:20px}
+.grid2.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{border:1px solid var(--rule);border-radius:18px;padding:22px;background:var(--bg)}
+.card h2{font-size:21px}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:230px;margin-top:16px}
 .bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
-.bar i{display:block;background:var(--teal);border-radius:5px 5px 0 0;min-height:2px}
-.bar.cur i{background:var(--red)}
-.bar b{font-size:13px;font-weight:600;margin-bottom:4px;white-space:nowrap}
-.bar small{font-size:13px;color:var(--soft);margin-top:6px}
-.sec{margin-top:36px}
-.sechead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:4px}
-.sechead.plain{border:0;padding:0}
-.up{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--rule);align-items:baseline}
-.up .d{font-family:"Libre Caslon Text",Georgia,serif;font-size:22px;font-weight:700;line-height:1}
-.up .d small{display:block;font:500 13px Inter,sans-serif;color:var(--soft);margin-top:4px}
+.bar i{display:block;background:var(--brand2);border-radius:7px 7px 2px 2px;min-height:3px}
+.bar.cur i{background:#ff5a36}
+.bar b{font-size:12px;font-weight:600;margin-bottom:4px;white-space:nowrap}
+.bar small{font-size:12px;color:var(--soft);margin-top:6px}
+.up{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:center}
+.up:last-child{border:0}
+.date{display:grid;place-items:center;width:44px;height:48px;border-radius:12px;background:var(--surf);line-height:1}
+.date b{font:800 18px "Plus Jakarta Sans",sans-serif}
+.date small{font-size:11px;color:var(--soft);text-transform:uppercase;margin-top:2px}
+.up.soon .date{background:var(--coralbg);color:var(--coral)}
 .amt{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;flex:none}
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:16px}
-.it .meta{color:var(--soft);font-size:14px}
-.prog{height:10px;background:var(--rule);border-radius:99px;overflow:hidden;margin:14px 0 8px}
-.prog i{display:block;height:100%;background:var(--teal)}
-.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 12px;font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{border-radius:99px;min-height:40px;padding:8px 16px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.it{display:grid;gap:12px}
+.ithead{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--brandbg);color:var(--brand)}
+.ico svg{width:24px;height:24px}
+.it.done .ico{background:var(--mintbg);color:var(--mint)}
+.prog{height:8px;background:var(--rule);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brand2);border-radius:99px}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 12px;font-size:15px}
 .kv span:nth-child(even){text-align:right;font-weight:600;white-space:nowrap}
-.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--tealbg);color:var(--teal);white-space:nowrap}
-.tag.red{background:var(--redbg);color:var(--red)}
-.tag.gold{background:#ffe9a8;color:#5a4100}
-.empty{padding:28px;text-align:center;color:var(--soft);border:1px dashed var(--rule);border-radius:14px;margin-top:16px}
-.rem div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
-.rem div:last-child{border:0}
+.empty{padding:32px;text-align:center;color:var(--soft);border:1.5px dashed var(--rule);border-radius:18px}
+.rem>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.rem>div:last-child{border:0}
 .rem p{font-size:14px;color:var(--soft)}
-.lock{border:1px dashed color-mix(in srgb,var(--teal) 50%,transparent);border-radius:14px;padding:22px;background:var(--tealbg)}
-.lock h3{margin-bottom:4px}
+.lock{border-radius:18px;padding:24px;background:var(--brandbg)}
+.lock p{margin-top:4px}
 .lock button{margin-top:14px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px;counter-reset:s}
-.steps div{counter-increment:s;padding:18px;border-radius:14px;background:var(--panel)}
-.steps div::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--teal);color:var(--on);font-weight:700;margin-bottom:10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.steps div{padding:20px;border-radius:18px;background:var(--surf);display:grid;gap:4px;align-content:start}
+.steps b{font:800 28px "Plus Jakarta Sans",sans-serif;color:var(--brand)}
 label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-input,select,textarea{font:16px Inter,system-ui,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:10px;background:var(--bg);color:var(--ink)}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;width:100%;min-height:46px;padding:9px 13px;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 textarea{min-height:140px;font-size:13px;font-family:ui-monospace,monospace}
 .f{margin-bottom:14px}
 .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .hint{font-size:14px;color:var(--soft);margin-top:4px}
 .msg{font-size:15px;margin-top:10px;min-height:1.5em}
-.msg.err{color:var(--red)}
-.split{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:18px 0 10px}
-.split i{display:block;height:100%}
-.legend div{display:grid;grid-template-columns:14px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
-.legend em{width:14px;height:14px;border-radius:4px;display:block}
+.msg.err{color:var(--coral)}
+.split{display:flex;height:16px;border-radius:99px;overflow:hidden;margin:18px 0 12px;gap:3px}
+.split i{display:block;height:100%;border-radius:99px}
+.legend div{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.legend em{width:12px;height:12px;border-radius:50%;display:block}
 .legend .pc{color:var(--soft);font-size:14px;width:3.2em;text-align:right}
-.result{border-radius:14px;padding:22px;background:var(--tealbg)}
-.result.red{background:var(--redbg)}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:16px}
-.rules .big{font-size:30px}
-input[type=range]{padding:0;border:0;accent-color:var(--teal);min-height:32px}
-/* logged-out landing */
-.land{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start;padding-block:40px 56px}
-.land h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
-.land .sub{font-size:18px;color:var(--soft);margin:16px 0 24px;max-width:36em}
-.mock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;background:var(--teal);color:#fff;border-radius:18px;padding:22px}
-.mock .big{font-size:44px;color:#fff}
-.mock .mb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;align-items:end;height:120px}
-.mock .mb i{display:block;background:var(--mint);border-radius:4px 4px 0 0}
-.mock .mb i:first-child{background:#ff8a75}
-.mock small{opacity:.85;font-size:14px}
-.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin:28px 0;padding:0;list-style:none}
-.feat li{padding-left:28px;position:relative}
-.feat li::before{content:"";position:absolute;left:0;top:.35em;width:16px;height:10px;border-left:3px solid var(--teal);border-bottom:3px solid var(--teal);transform:rotate(-45deg)}
-.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.prices .card h3{font-size:20px}
-.prices .card.pro{border:2px solid var(--teal)}
-.prices ul{margin:10px 0 0;padding-left:18px;font-size:15px}
-.authbox{position:sticky;top:96px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:4px;margin-bottom:18px}
-.tabs button{border:0;background:none}
-.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.result{border-radius:18px;padding:22px;background:var(--brandbg)}
+.result.bad{background:var(--coralbg)}
+.result .num{font-size:clamp(36px,5vw,52px);font-weight:800;margin:4px 0}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.goal{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
+.ring{width:76px;height:76px}
+.ring circle{fill:none;stroke-width:8}
+.ring text{font:800 16px "Plus Jakarta Sans",sans-serif;fill:var(--ink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.rules .num{font-size:24px;font-weight:800;margin:4px 0 6px}
+input[type=range]{padding:0;border:0;accent-color:var(--brand2);min-height:32px}
+dialog{border:0;border-radius:22px;padding:0;width:min(540px,94vw);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(10,16,40,.3)}
+dialog::backdrop{background:rgba(10,16,40,.5)}
+dialog form,dialog .in{padding:26px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--surf);border-radius:14px;padding:4px;margin:18px 0}
+.tabs button{border:0;background:none;border-radius:10px}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(14,21,48,.12)}
 .plans{display:grid;gap:10px;margin:16px 0}
-label.plan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--rule);border-radius:12px;padding:14px;cursor:pointer;font-weight:500;margin:0}
-label.plan:has(input:checked){border-color:var(--teal);background:var(--tealbg)}
-label.plan input{width:20px;min-height:20px;accent-color:var(--teal)}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-dialog::backdrop{background:rgba(10,20,22,.45)}
-dialog form,dialog .in{padding:24px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;gap:8px;align-items:center;z-index:20;max-width:92vw}
+label.plan{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--rule);border-radius:14px;padding:14px;cursor:pointer;font-weight:500;margin:0}
+label.plan:has(input:checked){border-color:var(--brand);background:var(--brandbg)}
+label.plan input{width:20px;min-height:20px;accent-color:var(--brand2)}
+.checks{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.checks li{padding-left:28px;position:relative}
+.checks li::before{content:"";position:absolute;left:2px;top:.3em;width:14px;height:8px;border-left:2.5px solid var(--mint);border-bottom:2.5px solid var(--mint);transform:rotate(-45deg)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:14px;display:none;gap:8px;align-items:center;z-index:60;max-width:92vw}
 .toast.on{display:flex}
-.toast button{background:none;color:var(--bg);border-color:transparent;text-decoration:underline}
-footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px;padding-block:20px calc(20px + env(safe-area-inset-bottom,0px))}
-footer .row{justify-content:space-between}
-footer a{color:var(--soft)}
-@media(max-width:860px){.grid2,.land{grid-template-columns:minmax(0,1fr)}.authbox{position:static}.land{gap:28px;padding-block:24px 40px}}
-@media(max-width:600px){.lg{display:none}.sm{display:inline}.brand small{display:none}nav{margin-left:0;width:100%;order:3}nav a{flex:1;justify-content:center;padding:10px 8px}.acct{margin-left:auto}.bars{height:180px;gap:3px}.bar b{font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto 4px}.bar small{font-size:11px}.f2,.feat,.prices{grid-template-columns:minmax(0,1fr)}.mock{grid-template-columns:minmax(0,1fr)}.up{grid-template-columns:4.5em minmax(0,1fr)}.up .amt{grid-column:2;text-align:left}.card,.panel,.result{padding:18px}}
-@media(prefers-reduced-motion:no-preference){.bar i,.prog i,.split i{transition:height .4s ease,width .4s ease}}
+.toast button{background:none;color:var(--bg);border-color:transparent;text-decoration:underline;min-height:36px}
+footer{background:#0e1530;color:#c4cbe4;font-size:14px;padding-block:36px calc(28px + env(safe-area-inset-bottom,0px))}
+footer .cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:#c4cbe4}
+footer .logo{color:#fff}
+footer .links{display:flex;gap:18px;flex-wrap:wrap}
+footer p{margin-top:16px;opacity:.75}
+@media(max-width:980px){.menu{display:none}.burger{display:inline-flex}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .wrap,.grid2,.grid2.even{grid-template-columns:minmax(0,1fr)}.hero .wrap{padding-top:40px}.phone{width:280px}.how,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar .wrap{gap:10px;min-height:60px}.logo{font-size:18px}.logo img{width:32px;height:32px}.hide-s{display:none!important}.feats,.prices,.f2{grid-template-columns:minmax(0,1fr)}.bars{height:170px;gap:3px}.bar b{font-size:10px;writing-mode:vertical-rl;transform:rotate(180deg);margin:0 auto 4px}.bar small{font-size:11px}.card,.tile,.price,.feat{padding:18px}.tile .num{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#splash{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header><div class="wrap top">
-  <a class="brand" href="#payments" aria-label="Project Evolve home">
-    <img src="icons/icon.svg" alt="">
-    <span><b>Project Evolve</b><small>Your payments and savings, simply</small></span>
-  </a>
-  <nav aria-label="Sections" id="nav" hidden>
-    <a href="#payments" data-v="payments">Payments</a>
-    <a href="#budget" data-v="budget"><span class="lg">Budget advice</span><span class="sm">Budget</span></a>
-    <a href="#goals" data-v="goals"><span class="lg">Savings goals</span><span class="sm">Goals</span></a>
-  </nav>
-  <button class="acct" id="acctBtn" hidden><i id="acctInitial">?</i><span id="acctLabel">Account</span></button>
-</div></header>
+<div id="splash" aria-hidden="true"><div><img src="icons/icon.svg" alt=""><b class="appName">Project Evolve</b><small>Your payments and savings, simply</small></div></div>
 
-<!-- ============ LOGGED OUT ============ -->
-<section id="auth" class="wrap land" hidden>
-  <div>
-    <h1>Know every payment before it leaves your account.</h1>
-    <p class="sub">Project Evolve keeps track of what you pay back each month (your car, phone, TV or laptop), reminds you before the money is taken, and shows how much you can save for the things you want.</p>
-    <div class="mock" aria-hidden="true">
-      <div><small>Next payment</small><p class="big">€45</p><small>In 3 days · iPhone · Apple</small></div>
-      <div><small>Money leaving your account</small><div class="mb" style="margin-top:10px"><i style="height:92%"></i><i style="height:92%"></i><i style="height:80%"></i><i style="height:80%"></i><i style="height:52%"></i><i style="height:40%"></i></div></div>
-    </div>
-    <ul class="feat">
-      <li>See every credit: paid, left to pay, last date</li>
-      <li>Reminders before each payment</li>
-      <li>Advice based on your salary and benefits</li>
-      <li>How long to save for a car or a house</li>
-      <li>Works on phone and computer, even offline</li>
-      <li>Your data is private and synced to your account</li>
-    </ul>
-    <div class="prices" id="pricing">
-      <div class="card"><h3>Free</h3><p class="big" style="font-size:32px">0</p><p class="lbl">Forever</p>
-        <ul><li>Up to <span class="freeLimit">2</span> credits</li><li>Next payment and 5-week view</li><li>Budget check from your salary</li></ul></div>
-      <div class="card pro"><div class="row" style="justify-content:space-between"><h3>Premium</h3><span class="tag">Best value</span></div><p class="big" style="font-size:32px"><span class="pMonth">€2.99</span></p><p class="lbl">per month, or <span class="pYear">€29.99</span> per year</p>
-        <ul><li>Unlimited credits</li><li>Notifications and calendar reminders</li><li>“Can I afford it?” calculator</li><li>Savings goals and what your income can reach</li></ul></div>
-    </div>
-  </div>
-  <div class="card authbox">
-    <div class="tabs" role="tablist"><button role="tab" id="tabUp" aria-selected="true">Create account</button><button role="tab" id="tabIn" aria-selected="false">Log in</button></div>
-    <form id="fAuth" novalidate>
-      <div class="f"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required></div>
-      <div class="f"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="new-password" minlength="8" required><p class="hint" id="passHint">At least 8 characters.</p></div>
-      <label class="row" style="font-weight:500;gap:8px" id="termsRow"><input type="checkbox" id="aTerms" style="width:20px;min-height:20px;accent-color:var(--teal)"> <span>I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></span></label>
-      <button class="pri wide" id="aSubmit" style="margin-top:14px">Create free account</button>
-      <p class="msg" id="aMsg" role="alert"></p>
-      <div class="row" style="justify-content:space-between">
-        <button type="button" class="link" id="aForgot" hidden>Forgot password?</button>
-        <button type="button" class="link" id="aDemo">Try the demo first</button>
-      </div>
-    </form>
-    <p class="note" id="setupNote" hidden style="margin:14px 0 0"><span>Accounts are not switched on yet: add your keys to <b>config.js</b> (see SETUP.md). You can still try the demo.</span></p>
-  </div>
-</section>
+<!-- ================= WEBSITE (logged out) ================= -->
+<div id="site" hidden>
+  <header class="bar"><div class="wrap">
+    <a class="logo" href="#top"><img src="icons/icon.svg" alt=""><span class="appName">Project Evolve</span></a>
+    <nav class="menu" aria-label="Main">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a>
+    </nav>
+    <div class="row hide-s"><button class="ghost" data-login>Log in</button><button class="pri" data-signup>Get started free</button></div>
+    <button class="burger ghost" data-drawer="siteDrawer" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div></header>
+  <div class="drawer" id="siteDrawer" hidden><nav aria-label="Menu">
+    <a href="#features" data-close>Features</a><a href="#how" data-close>How it works</a><a href="#pricing" data-close>Pricing</a><a href="#faq" data-close>Questions</a>
+    <hr><button data-login data-close>Log in</button><button class="pri" data-signup data-close style="justify-content:center;background:var(--brand2);color:#fff">Get started free</button><button data-demo data-close>Try the demo</button>
+  </nav></div>
 
-<!-- ============ APP ============ -->
-<main class="wrap" id="app" hidden>
-  <div id="demoNote" class="note" hidden><p>This is a <b>demo</b> with example data. Nothing is saved. Create a free account to track your own payments.</p><button id="demoSignup" class="pri">Create free account</button></div>
-  <div id="pastDue" class="note red" hidden><p>Your last Premium payment did not go through. Please update your card to keep Premium.</p><button data-portal>Update payment</button></div>
-  <div id="alerts"></div>
+  <section class="hero" id="top"><div class="wrap">
+    <div>
+      <h1>Know every payment before it leaves your account.</h1>
+      <p class="sub">Keep track of what you pay back each month (your car, phone, TV or laptop), get reminded before the money is taken, and see what you can save for.</p>
+      <div class="row"><button class="white" data-signup>Get started free</button><button class="ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" data-demo>Try the demo</button></div>
+      <div class="trust"><span>✓ Free plan, no card needed</span><span>✓ Phone and computer</span><span>✓ Private: we never see your bank</span></div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="screen">
+      <p class="lbl" style="margin-bottom:10px">Good morning</p>
+      <div class="tile"><small>Next payment · in 3 days</small><b>€45.00</b><small>iPhone 16 · Apple</small></div>
+      <div class="mini"><i style="height:90%"></i><i style="height:90%"></i><i style="height:74%"></i><i style="height:74%"></i><i style="height:50%"></i><i style="height:38%"></i></div>
+      <div class="li"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15l2-5h12l2 5v3H4z"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/></svg></span><div><b>Car</b><br><small style="color:#5d6680">21 of 48 paid</small></div><b>€289</b></div>
+      <div class="li"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></span><div><b>TV 55"</b><br><small style="color:#5d6680">Ends Feb 2027</small></div><b>€39.90</b></div>
+    </div></div>
+  </div></section>
 
-  <section id="v-payments" class="view">
-    <div id="welcome" hidden>
-      <h2 style="font-size:34px">Welcome to Project Evolve</h2>
-      <p class="lbl">Three small steps and you will always know what leaves your account, and when.</p>
-      <div class="steps">
-        <div><h3>Enter your salary</h3><p class="lbl">So we can give you advice that fits you.</p><button class="link" data-go="budget">Go to Budget advice</button></div>
-        <div><h3>Add your credits</h3><p class="lbl">Car, phone, TV, laptop: anything you pay each month.</p><button class="link" data-add>Add a credit</button></div>
-        <div><h3>Turn on reminders</h3><p class="lbl">Get told before each payment is taken.</p><button class="link" data-go-rem>Set up reminders</button></div>
-      </div>
-      <div class="sec"></div>
+  <section class="sect" id="features"><div class="wrap">
+    <h2>Everything about your monthly payments, in one place</h2>
+    <p class="intro">No bank login, no complicated charts. Type in what you pay, and the app does the rest.</p>
+    <div class="feats">
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Every credit, clearly</h3><p>Car, phone, TV, laptop or machine: see what is paid, what is left and your last payment date.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg></div><h3>Reminders before payday</h3><p>Get told 1 day, 3 days or a week before money is taken, on your phone or in your calendar.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 4l-5 4-4-2-6 4"/></svg></div><h3>Advice from your salary</h3><p>Enter your salary and benefits and see how much goes to credits, and what is safe to spend.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>“Can I afford it?”</h3><p>Before you sign for a new credit, see the monthly cost, the interest and a clear yes or no.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-7-11a7 7 0 0114 0c0 6.5-7 11-7 11z"/><path d="M9 10l2 2 4-4"/></svg></div><h3>Savings goals</h3><p>A car, a house deposit, an emergency fund: see how many months each goal takes.</p></div>
+      <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></div><h3>On every device</h3><p>Install it on your phone or computer. It works offline and syncs to your account.</p></div>
     </div>
-    <div class="grid2">
-      <div class="stackc">
-        <div class="card" id="nextCard"></div>
-        <div class="card" id="remCard"><h2>Reminders</h2><div class="rem" id="rem"></div></div>
-      </div>
-      <div class="panel">
-        <div class="sechead plain"><h2>Money leaving your account</h2><span class="lbl">Next 12 months</span></div>
-        <p class="lbl" id="barsLine"></p>
-        <div class="bars" id="bars"></div>
-        <div class="kv" id="totals" style="margin-top:22px;padding-top:14px;border-top:1px solid var(--rule)"></div>
-      </div>
-    </div>
-    <div class="sec">
-      <div class="sechead"><h2>Coming up in the next 5 weeks</h2></div>
-      <div id="upcoming"></div>
-    </div>
-    <div class="sec">
-      <div class="sechead"><h2>Your credits</h2><div class="row"><span class="lbl" id="limitLine"></span><button class="pri" data-add>+ Add a credit</button></div></div>
-      <div class="items" id="items"></div>
-    </div>
-  </section>
+  </div></section>
 
-  <section id="v-budget" class="view">
-    <div class="grid2">
-      <div class="card">
-        <h2>Your money each month</h2>
-        <p class="lbl" style="margin-bottom:16px">After tax: what lands in your account.</p>
-        <div class="f2">
-          <div class="f"><label for="salary">Salary</label><input id="salary" type="number" min="0" step="50" inputmode="decimal"></div>
-          <div class="f"><label for="benefits">Benefits / extra</label><input id="benefits" type="number" min="0" step="10" inputmode="decimal"><p class="hint">Child, housing, bonus…</p></div>
+  <section class="sect alt" id="how"><div class="wrap">
+    <h2>Start in three minutes</h2>
+    <div class="how">
+      <div><h3>Create a free account</h3><p>Just your email and a password. No bank details, no card.</p></div>
+      <div><h3>Add what you pay each month</h3><p>Name, amount, the day it is taken and for how many months.</p></div>
+      <div><h3>Relax, we remind you</h3><p>See your next payment, your debt-free date and what you can save.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sect" id="pricing"><div class="wrap">
+    <h2>Simple pricing</h2>
+    <p class="intro">Start free. Upgrade when you want reminders and savings planning.</p>
+    <div class="prices">
+      <div class="price"><h3>Free</h3><p class="num">0</p><p class="lbl">Forever</p>
+        <ul><li>Up to <span class="freeLimit">2</span> credits</li><li>Next payment and 5-week view</li><li>12-month payment chart</li><li>Budget check from your salary</li></ul>
+        <button class="wide" data-signup>Start free</button></div>
+      <div class="price pro"><div class="row" style="justify-content:space-between"><h3>Premium</h3><span class="tag gold">Most popular</span></div><p class="num pMonth">€2.99</p><p class="lbl">per month, or <span class="pYear">€29.99</span> per year (2 months free)</p>
+        <ul><li>Unlimited credits</li><li>Notifications and calendar reminders</li><li>“Can I afford it?” calculator</li><li>Savings goals and what your income can reach</li></ul>
+        <button class="white wide" data-signup>Get Premium</button></div>
+    </div>
+  </div></section>
+
+  <section class="sect alt" id="faq"><div class="wrap">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Do I need to connect my bank?</summary><p>No. You type in your credits yourself. We never see your bank account or your card.</p></details>
+      <details><summary>How do the reminders work?</summary><p>Premium sends notifications on your phone or computer, and can add every payment to your calendar with an alarm, so you are reminded even when the app is closed.</p></details>
+      <details><summary>Is the advice financial advice?</summary><p>No. It uses well-known rules of thumb, like keeping credits under about 35% of your income. Always check with your bank before signing a credit.</p></details>
+      <details><summary>Can I cancel Premium?</summary><p>Yes, any time from your account. Premium stays on until the end of the period you paid for. New subscriptions have a 14-day money-back guarantee.</p></details>
+      <details><summary>Which currencies work?</summary><p>More than 30, including euro, dollar, pound, naira, cedi, shilling, rand, CFA franc, rupee and real.</p></details>
+    </div>
+  </div></section>
+
+  <section class="sect cta"><div class="wrap">
+    <h2>Never be surprised by a payment again.</h2>
+    <p>Create your free account in under a minute.</p>
+    <button class="white" data-signup>Get started free</button>
+  </div></section>
+</div>
+
+<!-- ================= APP (logged in or demo) ================= -->
+<div id="appShell" hidden>
+  <header class="bar"><div class="wrap">
+    <a class="logo" href="#overview"><img src="icons/icon.svg" alt=""><span class="appName">Project Evolve</span></a>
+    <nav class="menu" aria-label="App">
+      <a href="#overview" data-v="overview">Overview</a><a href="#payments" data-v="payments">Payments</a><a href="#budget" data-v="budget">Budget</a><a href="#goals" data-v="goals">Goals</a>
+    </nav>
+    <div class="acctwrap">
+      <button class="pri hide-s" data-add>+ Add credit</button>
+      <span id="planTag" class="hide-s"></span>
+      <button class="avatar" id="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">?</button>
+      <div class="dropdown" id="acctMenu" role="menu" hidden>
+        <div class="who"><b id="whoName">Demo</b><p class="lbl" id="whoPlan"></p></div>
+        <button role="menuitem" data-acct>Account &amp; plan</button>
+        <button role="menuitem" data-pay id="menuUpgrade">Upgrade to Premium</button>
+        <button role="menuitem" data-backup>Backup &amp; restore</button>
+        <button role="menuitem" data-logout>Log out</button>
+      </div>
+    </div>
+    <button class="burger ghost" data-drawer="appDrawer" aria-label="Open menu" style="margin-left:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div></header>
+  <div class="drawer" id="appDrawer" hidden><nav aria-label="Menu">
+    <a href="#overview" data-v="overview" data-close>Overview</a><a href="#payments" data-v="payments" data-close>Payments</a><a href="#budget" data-v="budget" data-close>Budget</a><a href="#goals" data-v="goals" data-close>Goals</a>
+    <hr><button data-add data-close>+ Add a credit</button><button data-acct data-close>Account &amp; plan</button><button data-backup data-close>Backup &amp; restore</button><button data-logout data-close>Log out</button>
+  </nav></div>
+
+  <main class="app wrap">
+    <div id="demoNote" class="note" hidden><p>You are trying the <b>demo</b> with example data. Nothing is saved.</p><button class="pri" data-signup>Create free account</button></div>
+    <div id="pastDue" class="note coral" hidden><p>Your last Premium payment did not go through. Please update your card to keep Premium.</p><button data-portal>Update payment</button></div>
+    <div id="alerts"></div>
+
+    <!-- Overview -->
+    <section id="v-overview" class="view">
+      <div class="pagehead"><div><p class="lbl" id="today"></p><h1 id="hello">Hello</h1></div></div>
+      <div id="welcome" hidden>
+        <div class="steps">
+          <div><b>1</b><h3>Enter your salary</h3><p class="lbl">So the advice fits you.</p><button class="link" data-go="budget">Go to Budget →</button></div>
+          <div><b>2</b><h3>Add your credits</h3><p class="lbl">Car, phone, TV, laptop…</p><button class="link" data-add>Add a credit →</button></div>
+          <div><b>3</b><h3>Turn on reminders</h3><p class="lbl">Know before money is taken.</p><button class="link" data-go-rem>Set up reminders →</button></div>
         </div>
-        <div class="f"><label for="currency">Currency</label><select id="currency"></select></div>
-        <div class="result" id="verdict"></div>
       </div>
-      <div class="panel">
-        <h2>A simple plan for your income</h2>
-        <p class="lbl">The 50 / 30 / 20 rule: half for needs, 30% for wants, 20% saved.</p>
-        <div class="split" id="split"></div>
-        <div class="legend" id="legend"></div>
-      </div>
-    </div>
-    <div class="sec">
-      <div class="sechead"><h2>Can I afford a new credit?</h2><span class="tag gold">Premium</span></div>
-      <div class="grid2" style="margin-top:16px">
-        <div class="card"><div class="f2">
-          <div class="f"><label for="aPrice">Price</label><input id="aPrice" type="number" min="0" value="1200" inputmode="decimal"></div>
-          <div class="f"><label for="aDown">Paid up front</label><input id="aDown" type="number" min="0" value="200" inputmode="decimal"></div>
-          <div class="f"><label for="aMonths">Months</label><input id="aMonths" type="number" min="1" value="24" inputmode="numeric"></div>
-          <div class="f"><label for="aRate">Interest per year (%)</label><input id="aRate" type="number" min="0" step="0.1" value="9.9" inputmode="decimal"><p class="hint">Use 0 for “0% financing”.</p></div>
-        </div></div>
-        <div class="result" id="afford"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="v-goals" class="view">
-    <div id="goalsLocked" class="lock" hidden><h2>Savings goals are part of Premium</h2><p>Plan for a car, a house deposit or an emergency fund. See how many months each goal takes, and what your income can reach.</p><button class="pri" data-pay>See Premium</button></div>
-    <div id="goalsBody">
+      <div class="tiles" id="tiles"></div>
       <div class="grid2">
         <div class="card">
-          <h2>How much can you save?</h2>
-          <p class="lbl" id="saveHint"></p>
-          <div class="f" style="margin-top:14px"><label for="save">Monthly savings: <span id="saveVal" class="ok"></span></label><input id="save" type="range" min="0" max="2000" step="10"></div>
-          <p class="big" id="yearSave"></p>
-          <p class="lbl">saved in one year at this pace</p>
-          <p id="freed" style="margin-top:14px"></p>
+          <div class="cardhead"><h2>Money leaving your account</h2><span class="lbl">Next 12 months</span></div>
+          <p class="lbl" id="barsLine"></p>
+          <div class="bars" id="bars"></div>
         </div>
-        <div class="panel">
-          <div class="sechead plain"><h2>Your goals</h2><button class="pri" id="addGoal">+ Add a goal</button></div>
-          <p class="lbl" id="goalSplit"></p>
-          <div id="goals"></div>
+        <div class="card">
+          <div class="cardhead"><h2>Coming up</h2><span class="lbl">Next 5 weeks</span></div>
+          <div id="upcoming"></div>
         </div>
       </div>
-      <div class="sec">
-        <div class="sechead"><h2>What your income can reach</h2><span class="lbl">Common rules of thumb, rounded</span></div>
-        <div class="rules" id="rules"></div>
-      </div>
-    </div>
-  </section>
-</main>
+      <div class="card" id="remCard" style="margin-top:20px"><div class="cardhead"><h2>Reminders</h2></div><div class="rem" id="rem"></div></div>
+    </section>
 
-<footer><div class="wrap row">
-  <span>© <span id="yr"></span> Project Evolve · General guidance only, not financial advice. <span id="saveState"></span></span>
-  <span class="row"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a id="supportLink" href="#">Contact</a></span>
+    <!-- Payments -->
+    <section id="v-payments" class="view">
+      <div class="pagehead"><div><h1>Your credits</h1><p class="lbl" id="limitLine"></p></div><button class="pri" data-add>+ Add a credit</button></div>
+      <div class="chips" role="group" aria-label="Show">
+        <button aria-pressed="true" data-filter="active">Active</button><button aria-pressed="false" data-filter="done">Paid off</button><button aria-pressed="false" data-filter="all">All</button>
+      </div>
+      <div class="items" id="items"></div>
+    </section>
+
+    <!-- Budget -->
+    <section id="v-budget" class="view">
+      <div class="pagehead"><h1>Budget advice</h1></div>
+      <div class="grid2 even">
+        <div class="card">
+          <h2>Your money each month</h2>
+          <p class="lbl" style="margin-bottom:16px">After tax: what lands in your account.</p>
+          <div class="f2">
+            <div class="f"><label for="salary">Salary</label><input id="salary" type="number" min="0" step="50" inputmode="decimal"></div>
+            <div class="f"><label for="benefits">Benefits / extra</label><input id="benefits" type="number" min="0" step="10" inputmode="decimal"><p class="hint">Child, housing, bonus…</p></div>
+          </div>
+          <div class="f"><label for="currency">Currency</label><select id="currency"></select></div>
+          <div class="result" id="verdict"></div>
+        </div>
+        <div class="card">
+          <h2>A simple plan for your income</h2>
+          <p class="lbl">The 50 / 30 / 20 rule: half for needs, 30% for wants, 20% saved.</p>
+          <div class="split" id="split"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <div class="cardhead"><h2>Can I afford a new credit?</h2><span class="tag gold">Premium</span></div>
+        <div class="grid2 even" style="margin-top:10px">
+          <div class="f2" style="align-content:start">
+            <div class="f"><label for="aPrice">Price</label><input id="aPrice" type="number" min="0" value="1200" inputmode="decimal"></div>
+            <div class="f"><label for="aDown">Paid up front</label><input id="aDown" type="number" min="0" value="200" inputmode="decimal"></div>
+            <div class="f"><label for="aMonths">Months</label><input id="aMonths" type="number" min="1" value="24" inputmode="numeric"></div>
+            <div class="f"><label for="aRate">Interest per year (%)</label><input id="aRate" type="number" min="0" step="0.1" value="9.9" inputmode="decimal"><p class="hint">Use 0 for “0% financing”.</p></div>
+          </div>
+          <div class="result" id="afford"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Goals -->
+    <section id="v-goals" class="view">
+      <div class="pagehead"><h1>Savings goals</h1><button class="pri" id="addGoal">+ Add a goal</button></div>
+      <div id="goalsLocked" class="lock" hidden><h2>Savings goals are part of Premium</h2><p>Plan for a car, a house deposit or an emergency fund. See how many months each goal takes, and what your income can reach.</p><button class="pri" data-pay>See Premium</button></div>
+      <div id="goalsBody">
+        <div class="grid2">
+          <div class="card">
+            <div class="cardhead"><h2>Your goals</h2><span class="lbl" id="goalSplit"></span></div>
+            <div class="goals" id="goals" style="margin-top:12px"></div>
+          </div>
+          <div class="card">
+            <h2>How much can you save?</h2>
+            <p class="lbl" id="saveHint"></p>
+            <div class="f" style="margin-top:14px"><label for="save">Monthly savings: <span id="saveVal" class="ok"></span></label><input id="save" type="range" min="0" max="2000" step="10"></div>
+            <p class="num" id="yearSave" style="font-size:40px;font-weight:800"></p>
+            <p class="lbl">saved in one year at this pace</p>
+            <p id="freed" style="margin-top:14px"></p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="cardhead"><h2>What your income can reach</h2><span class="lbl">Common rules of thumb, rounded</span></div>
+          <div class="rules" id="rules" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <a class="logo" href="#top"><img src="icons/icon.svg" alt=""><span class="appName">Project Evolve</span></a>
+    <div class="links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a id="supportLink" href="#">Contact</a></div>
+  </div>
+  <p>© <span id="yr"></span> <span class="appName">Project Evolve</span>. General guidance only, not financial advice. <span id="saveState"></span></p>
 </div></footer>
+
+<!-- ================= DIALOGS ================= -->
+<dialog id="dAuth"><form id="fAuth" novalidate>
+  <div class="row" style="justify-content:space-between"><span class="logo"><img src="icons/icon.svg" alt=""><span class="appName">Project Evolve</span></span><button type="button" class="ghost" id="authClose" aria-label="Close">✕</button></div>
+  <div class="tabs" role="tablist"><button type="button" role="tab" id="tabUp" aria-selected="true">Create account</button><button type="button" role="tab" id="tabIn" aria-selected="false">Log in</button></div>
+  <div class="f"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required></div>
+  <div class="f"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="new-password" minlength="8" required><p class="hint" id="passHint">At least 8 characters.</p></div>
+  <label class="row" style="font-weight:500;gap:8px" id="termsRow"><input type="checkbox" id="aTerms" style="width:20px;min-height:20px;accent-color:var(--brand2)"> <span>I agree to the <a href="terms.html" target="_blank">Terms</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></span></label>
+  <button class="pri wide" id="aSubmit" style="margin-top:14px">Create free account</button>
+  <p class="msg" id="aMsg" role="alert"></p>
+  <div class="row" style="justify-content:space-between"><button type="button" class="link" id="aForgot" hidden>Forgot password?</button><button type="button" class="link" data-demo>Try the demo instead</button></div>
+  <p class="note" id="setupNote" hidden style="margin:12px 0 0"><span>Accounts are not switched on yet: add your keys to <b>config.js</b> (see SETUP.md). You can try the demo meanwhile.</span></p>
+</form></dialog>
 
 <dialog id="dItem"><form id="fItem">
   <h2 id="dItemT">Add a credit</h2>
@@ -348,40 +508,37 @@ footer a{color:var(--soft)}
 
 <dialog id="dPay"><div class="in">
   <div class="row" style="justify-content:space-between"><h2>Go Premium</h2><span class="tag gold">Premium</span></div>
-  <p class="lbl" id="payWhy">Unlock everything Project Evolve can do.</p>
-  <ul class="feat" style="grid-template-columns:minmax(0,1fr);margin:18px 0">
-    <li>Unlimited credits</li><li>Notifications and calendar reminders before each payment</li><li>“Can I afford it?” calculator</li><li>Savings goals and what your income can reach</li>
-  </ul>
+  <p class="lbl" id="payWhy" style="margin-top:6px">Unlock everything the app can do.</p>
+  <ul class="checks"><li>Unlimited credits</li><li>Notifications and calendar reminders before each payment</li><li>“Can I afford it?” calculator</li><li>Savings goals and what your income can reach</li></ul>
   <div class="plans">
     <label class="plan"><input type="radio" name="plan" value="yearly" checked><span><b>Yearly</b><br><span class="lbl">2 months free</span></span><span class="amt"><span class="pYear">€29.99</span> /year</span></label>
     <label class="plan"><input type="radio" name="plan" value="monthly"><span><b>Monthly</b><br><span class="lbl">Cancel any time</span></span><span class="amt"><span class="pMonth">€2.99</span> /month</span></label>
   </div>
   <button class="pri wide" id="payGo">Continue to secure payment</button>
   <p class="msg" id="payMsg" role="alert"></p>
-  <p class="hint">Card, PayPal, Apple Pay or Google Pay. Prices include local taxes where they apply. Payments are processed by Paddle.com, our reseller. Cancel any time from your account.</p>
+  <p class="hint">Card, PayPal, Apple Pay or Google Pay. Prices include local taxes where they apply. Payments are processed by Paddle.com, our reseller. Cancel any time.</p>
   <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="payClose">Not now</button></div>
 </div></dialog>
 
 <dialog id="dAcct"><div class="in">
   <h2>Your account</h2>
   <p class="lbl" id="acEmail"></p>
-  <div class="card" style="margin:16px 0"><p class="lbl">Your plan</p><p class="when" id="acPlan"></p><p class="lbl" id="acPlanSub"></p>
+  <div class="tile" style="margin:16px 0"><p class="lbl">Your plan</p><p class="num" id="acPlan" style="font-size:24px"></p><p class="lbl" id="acPlanSub"></p>
     <div class="row" style="margin-top:12px"><button class="pri" data-pay id="acUpgrade">Upgrade to Premium</button><button data-portal id="acManage">Manage subscription</button></div></div>
   <div class="rem">
-    <div><span><b>Backup &amp; restore</b><p>Copy your data, or restore a backup.</p></span><button id="acBackup">Open</button></div>
     <div><span><b>Change password</b><p>We email you a link to set a new one.</p></span><button id="acPass">Send link</button></div>
     <div><span><b>Delete account</b><p>Removes your account and all your data for good.</p></span><button class="danger" id="acDelete">Delete</button></div>
   </div>
   <p class="msg" id="acMsg" role="alert"></p>
-  <div class="row" style="justify-content:space-between;margin-top:8px"><button id="acLogout">Log out</button><button class="pri" id="acClose">Done</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="pri" id="acClose">Done</button></div>
 </div></dialog>
 
 <dialog id="dDel"><div class="in">
   <h2>Delete your account?</h2>
-  <p>This removes your account, all your credits and goals, and cancels Premium straight away. It cannot be undone.</p>
+  <p style="margin-top:8px">This removes your account, all your credits and goals, and cancels Premium straight away. It cannot be undone.</p>
   <div class="f" style="margin-top:14px"><label for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" autocomplete="off"></div>
   <p class="msg err" id="delMsg" role="alert"></p>
-  <div class="row" style="justify-content:flex-end"><button id="delCancel">Keep my account</button><button class="pri" id="delGo" style="background:var(--red);border-color:var(--red)" disabled>Delete for good</button></div>
+  <div class="row" style="justify-content:flex-end"><button id="delCancel">Keep my account</button><button class="pri" id="delGo" style="background:var(--coral);border-color:var(--coral)" disabled>Delete for good</button></div>
 </div></dialog>
 
 <dialog id="dPass"><form id="fPass">
@@ -393,19 +550,19 @@ footer a{color:var(--soft)}
 
 <dialog id="dBackup"><div class="in">
   <h2>Backup &amp; restore</h2>
-  <p class="lbl" style="margin-bottom:14px">Your data is already saved to your account. You can also keep a copy of this text, or paste a backup here to restore it.</p>
+  <p class="lbl" style="margin:6px 0 14px">Keep a copy of this text, or paste a backup here to restore it.</p>
   <label for="bText">Your data</label>
   <textarea id="bText" spellcheck="false"></textarea>
   <p class="hint" id="bMsg"></p>
   <div class="row" style="justify-content:space-between;margin-top:12px">
     <button type="button" id="bClose">Close</button>
-    <div class="row"><button type="button" id="bCopy">Copy</button><button type="button" id="bFile">Save as file</button><button type="button" class="pri" id="bRestore">Restore pasted backup</button></div>
+    <div class="row"><button type="button" id="bCopy">Copy</button><button type="button" id="bFile">Save as file</button><button type="button" class="pri" id="bRestore">Restore</button></div>
   </div>
 </div></dialog>
 
 <dialog id="dIos"><div class="in">
   <h2>Install on iPhone or iPad</h2>
-  <ol style="padding-left:20px;line-height:1.9"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Project Evolve from your home screen and turn on reminders.</li></ol>
+  <ol style="padding-left:20px;line-height:1.9"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app from your home screen and turn on reminders.</li></ol>
   <div class="row" style="justify-content:flex-end"><button type="button" class="pri" id="iosClose">Got it</button></div>
 </div></dialog>
 
@@ -415,8 +572,9 @@ footer a{color:var(--soft)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const C=Object.assign({freeCreditLimit:2,paddleEnvironment:'sandbox',priceLabelMonthly:'€2.99',priceLabelYearly:'€29.99',supportEmail:''},window.EVOLVE_CONFIG||{});
+const C=Object.assign({appName:'Project Evolve',freeCreditLimit:2,paddleEnvironment:'sandbox',priceLabelMonthly:'€2.99',priceLabelYearly:'€29.99',supportEmail:''},window.EVOLVE_CONFIG||{});
 const $=id=>document.getElementById(id);
+const $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -424,20 +582,31 @@ const ym=(d,add=0)=>{const x=new Date(d.getFullYear(),d.getMonth()+add,1);return
 const dkey=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
 const KEY='project-evolve';
 const LIMIT=Math.max(1,+C.freeCreditLimit||2);
+const inClaude=!!window.claude||/claude/i.test(location.hostname);
 const CUR=['EUR','USD','GBP','CHF','CAD','AUD','NZD','ZAR','NGN','GHS','KES','UGX','TZS','RWF','XOF','XAF','MAD','EGP','INR','PHP','BRL','MXN','COP','JPY','CNY','AED','SAR','PLN','SEK','NOK','DKK','TRY'];
+
+/* ---------- branding ---------- */
+document.title=C.appName;
+$$('.appName').forEach(e=>e.textContent=C.appName);
 $('currency').innerHTML=CUR.map(c=>`<option>${c}</option>`).join('');
 $('yr').textContent=today.getFullYear();
-document.querySelectorAll('.freeLimit').forEach(e=>e.textContent=LIMIT);
-document.querySelectorAll('.pMonth').forEach(e=>e.textContent=C.priceLabelMonthly);
-document.querySelectorAll('.pYear').forEach(e=>e.textContent=C.priceLabelYearly);
+$$('.freeLimit').forEach(e=>e.textContent=LIMIT);
+$$('.pMonth').forEach(e=>e.textContent=C.priceLabelMonthly);
+$$('.pYear').forEach(e=>e.textContent=C.priceLabelYearly);
 if(C.supportEmail){$('supportLink').href='mailto:'+C.supportEmail;$('supportLink').title=C.supportEmail}
+
+/* ---------- opening screen ---------- */
+{let seen=false;try{seen=sessionStorage.getItem(KEY+'-splash')}catch(e){}
+ const hide=()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').hidden=true,500)};
+ if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches)hide();else{setTimeout(hide,1100);try{sessionStorage.setItem(KEY+'-splash','1')}catch(e){}}}
 
 function sample(){return{v:3,currency:'EUR',salary:2000,benefits:150,save:300,
  items:[
   {id:'s1',name:'iPhone 16',lender:'Apple',amount:45,day:12,start:ym(today,-8),months:24,remind:3},
   {id:'s2',name:'Car',lender:'City Bank',amount:289,day:1,start:ym(today,-19),months:48,remind:7},
   {id:'s3',name:'TV 55"',lender:'MediaShop',amount:39.9,day:20,start:ym(today,-9),months:12,remind:1},
-  {id:'s4',name:'Laptop',lender:'Klarna',amount:62.5,day:5,start:ym(today,-2),months:18,remind:3}],
+  {id:'s4',name:'Laptop',lender:'Klarna',amount:62.5,day:5,start:ym(today,-2),months:18,remind:3},
+  {id:'s5',name:'Washing machine',lender:'HomeStore',amount:25,day:15,start:ym(today,-14),months:12,remind:1}],
  goals:[
   {id:'g1',name:'Emergency fund',price:3000,saved:900},
   {id:'g2',name:'Car',price:8000,saved:1200},
@@ -445,11 +614,12 @@ function sample(){return{v:3,currency:'EUR',salary:2000,benefits:150,save:300,
 const blank=()=>({v:3,currency:'EUR',salary:0,benefits:0,save:0,items:[],goals:[]});
 const valid=v=>v&&Array.isArray(v.items)&&Array.isArray(v.goals);
 
-/* mode: 'auth' (logged out), 'demo' (example data, nothing saved), 'app' (logged in) */
-let mode='auth',S=blank(),sb=null,user=null,sub=null,undo=null,installEvt=null,saveTimer=null,pending=false;
+/* mode: 'site' (logged out), 'demo' (example data, nothing saved), 'app' (logged in)
+   backend: 'supabase' (website accounts) or 'claude' (preview inside Claude, saved privately) */
+let mode='site',backend=null,S=blank(),sb=null,user=null,sub=null,undo=null,installEvt=null,saveTimer=null,pending=false,claudeDoc=null,dl=null,filter='active';
 const configured=!!(C.supabaseUrl&&C.supabaseAnonKey&&window.supabase);
 const paidConfigured=!!(C.paddleClientToken&&C.priceMonthly&&C.priceYearly);
-const premium=()=>mode==='demo'||['active','trialing','past_due'].includes(sub?.status);
+const premium=()=>mode==='demo'||backend==='claude'||['active','trialing','past_due'].includes(sub?.status);
 
 /* ---------- storage ---------- */
 const cacheKey=()=>KEY+':'+(user?.id||'none');
@@ -459,13 +629,17 @@ function persist(){
   if(mode!=='app')return;
   const plain=JSON.parse(JSON.stringify(S));
   try{localStorage.setItem(cacheKey(),JSON.stringify(plain))}catch(e){}
-  idbPut(Object.assign({},plain,{premium:premium()}));
+  if(backend==='supabase')idbPut(Object.assign({},plain,{premium:premium()}));
   clearTimeout(saveTimer);saveTimer=setTimeout(pushRemote,700);
 }
 async function pushRemote(){
-  if(!sb||!user)return;setSave('Saving…');
-  const{error}=await sb.from('user_data').upsert({user_id:user.id,state:S,updated_at:new Date().toISOString()});
-  pending=!!error;setSave(error?'Offline: saved on this device, it will sync when you are back online.':'Saved to your account.');
+  setSave('Saving…');let error=null;
+  try{
+    if(backend==='supabase'&&sb&&user)({error}=await sb.from('user_data').upsert({user_id:user.id,state:S,updated_at:new Date().toISOString()}));
+    else if(backend==='claude'&&claudeDoc)await claudeDoc.set(JSON.parse(JSON.stringify(S)));
+    else{setSave('Saved on this device.');return}
+  }catch(e){error=e}
+  pending=!!error;setSave(error?'Offline: saved on this device, it will sync later.':'Saved to your account.');
 }
 addEventListener('online',()=>{if(pending)pushRemote()});
 const commit=()=>{persist();render()};
@@ -480,7 +654,6 @@ const daysTo=d=>Math.round((d-today)/864e5);
 function status(it){let paid=0;while(paid<it.months&&dueOf(it,paid)<today)paid++;
   return{paid,left:it.months-paid,done:paid>=it.months,next:paid<it.months?dueOf(it,paid):null,end:dueOf(it,it.months-1),owed:(it.months-paid)*it.amount}}
 const when=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
-const cap=s=>s[0].toUpperCase()+s.slice(1);
 const dstr=d=>d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==today.getFullYear()?' '+d.getFullYear():'');
 const longDate=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})};
 const income=()=>(+S.salary||0)+(+S.benefits||0);
@@ -488,54 +661,75 @@ const active=()=>S.items.filter(it=>!status(it).done);
 const monthlyCredits=()=>active().reduce((a,it)=>a+(+it.amount),0);
 const dueSoon=()=>S.items.map(it=>({it,s:status(it)})).filter(x=>x.s.next&&daysTo(x.s.next)<=x.it.remind);
 const lockBox=(t,p)=>`<div class="lock"><h3>${t}</h3><p>${p}</p><button class="pri" data-pay>See Premium</button></div>`;
+const ICONS={car:'<path d="M4 15l2-5h12l2 5v3H4z"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/>',
+  phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+  laptop:'<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/>',
+  machine:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h2"/>',
+  card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'};
+function kind(it){const t=(it.name+' '+it.lender).toLowerCase();
+  return /car|auto|vehicle|moto|scooter/.test(t)?'car':/phone|iphone|samsung|mobile|pixel/.test(t)?'phone':/\btv\b|tele|television/.test(t)?'tv':/laptop|computer|macbook|\bpc\b|ipad|tablet/.test(t)?'laptop':/machine|washing|fridge|freezer|cooker|appliance|dryer/.test(t)?'machine':'card'}
+const ico=it=>`<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${ICONS[kind(it)]}</svg></span>`;
 
-/* ---------- payments ---------- */
-function renderPayments(){
+/* ---------- overview ---------- */
+function renderOverview(){
   const list=S.items.map(it=>({it,s:status(it)}));
+  const h=now.getHours(),greet=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  $('hello').textContent=greet;
+  $('today').textContent=today.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   $('welcome').hidden=!(mode==='app'&&!S.items.length);
+  $('alerts').innerHTML=dueSoon().map(x=>`<div class="note coral"><p><b>${esc(x.it.lender||x.it.name)}</b> will take <b class="nw">${fmt(+x.it.amount)}</b> ${when(daysTo(x.s.next))} for your ${esc(x.it.name)}. Make sure the money is in your account.</p></div>`).join('');
   const nexts=list.filter(x=>x.s.next).sort((a,b)=>a.s.next-b.s.next);
-  $('alerts').innerHTML=dueSoon().map(x=>`<div class="note red"><p><b>${esc(x.it.lender||x.it.name)}</b> will take <b class="nw">${fmt(+x.it.amount)}</b> ${when(daysTo(x.s.next))} for your ${esc(x.it.name)}. Make sure the money is in your account.</p></div>`).join('');
-  if(!nexts.length){$('nextCard').innerHTML=`<p class="lbl">Next payment</p><p class="big">Nothing due</p><p>Add a credit to see when money will be taken.</p><button class="pri" style="margin-top:14px" data-add>+ Add a credit</button>`}
+  const inc=income(),cr=monthlyCredits(),pct=inc?cr/inc:0;
+  const lastEnd=list.filter(x=>!x.s.done).map(x=>x.s.end).sort((a,b)=>b-a)[0];
+  let t1;
+  if(!nexts.length)t1=`<div class="tile hero2"><p class="lbl">Next payment</p><p class="num">None</p><p class="lbl">Add a credit to start</p></div>`;
   else{const n=nexts[0],dd=daysTo(n.s.next),same=nexts.filter(x=>+x.s.next===+n.s.next),tot=same.reduce((a,x)=>a+(+x.it.amount),0);
-    $('nextCard').innerHTML=`<p class="lbl">Next payment</p><p class="big">${fmt(tot)}</p>
-     <p class="when ${dd<=n.it.remind?'due':'ok'}">${cap(when(dd))}, ${n.s.next.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</p>
-     <p style="margin-top:8px">${same.map(x=>esc(x.it.name)+(x.it.lender?' · '+esc(x.it.lender):'')).join('<br>')}</p>`}
+    t1=`<div class="tile hero2${dd<=n.it.remind?' soon':''}"><p class="lbl">Next payment · ${when(dd)}</p><p class="num">${fmt(tot)}</p><p class="lbl">${same.map(x=>esc(x.it.name)).join(', ')} · ${dstr(n.s.next)}</p></div>`}
+  $('tiles').innerHTML=t1+
+   `<div class="tile"><p class="lbl">Taken every month</p><p class="num">${fmt(cr,0)}</p><p class="lbl">${active().length} active credit${active().length===1?'':'s'}</p></div>`+
+   `<div class="tile"><p class="lbl">Share of your income</p><p class="num ${pct>.35?'due':pct>.2?'warn':'ok'}">${inc?Math.round(pct*100)+'%':'–'}</p><p class="lbl">${inc?(pct>.35?'Too high: over 35%':pct>.2?'Okay, be careful':'Healthy'):'Add your salary in Budget'}</p></div>`+
+   `<div class="tile"><p class="lbl">Free of all credits</p><p class="num">${lastEnd?MON[lastEnd.getMonth()]+' '+lastEnd.getFullYear():'Now'}</p><p class="lbl">${fmt(list.reduce((a,x)=>a+x.s.owed,0),0)} still to pay</p></div>`;
   const months=[...Array(12)].map((_,i)=>{const d=new Date(today.getFullYear(),today.getMonth()+i,1),idx=d.getFullYear()*12+d.getMonth();
     return{d,t:S.items.reduce((a,it)=>{const k=idx-startIdx(it);return a+(k>=0&&k<it.months?+it.amount:0)},0)}});
   const mx=Math.max(1,...months.map(m=>m.t));
-  $('bars').innerHTML=months.map((m,i)=>`<div class="bar${i===0?' cur':''}"><b>${m.t?fmt(m.t,0):'–'}</b><i style="height:${(m.t/mx*82).toFixed(1)}%"></i><small>${MON[m.d.getMonth()]}</small></div>`).join('');
+  $('bars').innerHTML=months.map((m,i)=>`<div class="bar${i===0?' cur':''}"><b>${m.t?fmt(m.t,0):'–'}</b><i style="height:${(m.t/mx*80).toFixed(1)}%"></i><small>${MON[m.d.getMonth()]}</small></div>`).join('');
   const first=months[0].t,last=months[11].t,ld=months[11].d;
   $('barsLine').textContent=!first&&!last?'No payments planned.':first===last?`About ${fmt(first,0)} leaves every month.`:last<first?`Falls from ${fmt(first,0)} to ${fmt(last,0)} a month by ${MON[ld.getMonth()]} ${ld.getFullYear()} as credits end.`:`Rises to ${fmt(last,0)} a month.`;
-  const owed=list.reduce((a,x)=>a+x.s.owed,0),lastEnd=list.filter(x=>!x.s.done).map(x=>x.s.end).sort((a,b)=>b-a)[0];
-  $('totals').innerHTML=`<span>Taken every month</span><span>${fmt(monthlyCredits())}</span><span>Still to pay in total</span><span>${fmt(owed,0)}</span><span>Active credits</span><span>${active().length}</span><span>Free of all credits</span><span>${lastEnd?MON[lastEnd.getMonth()]+' '+lastEnd.getFullYear():'Already'}</span>`;
   const horizon=new Date(today);horizon.setDate(horizon.getDate()+35);const ups=[];
   for(const{it,s}of list){for(let k=s.paid;k<it.months;k++){const d=dueOf(it,k);if(d>horizon)break;ups.push({it,d,k})}}
   ups.sort((a,b)=>a.d-b.d);
-  $('upcoming').innerHTML=ups.length?ups.map(u=>{const n=daysTo(u.d);return`<div class="up"><div class="d">${u.d.getDate()} ${MON[u.d.getMonth()]}<small>${when(n)}</small></div><div><b>${esc(u.it.name)}</b> <span class="lbl">${u.it.lender?'· '+esc(u.it.lender)+' ':''}· payment ${u.k+1} of ${u.it.months}</span>${n<=u.it.remind?' <span class="tag red">Due soon</span>':''}</div><div class="amt">${fmt(+u.it.amount)}</div></div>`}).join(''):'<div class="empty">No payments in the next 5 weeks.</div>';
-  $('limitLine').textContent=premium()?'':`Free plan: ${Math.min(S.items.length,LIMIT)} of ${LIMIT} credits used`;
-  $('items').innerHTML=list.length?list.sort((a,b)=>a.s.done-b.s.done||(a.s.next||0)-(b.s.next||0)).map(({it,s})=>`<div class="card it">
-    <div class="row" style="justify-content:space-between;align-items:start"><div><h3>${esc(it.name)}</h3><p class="meta">${esc(it.lender||'—')} · day ${it.day} of each month</p></div>${s.done?'<span class="tag">Paid off</span>':`<span class="amt">${fmt(+it.amount)}<span class="lbl"> /mo</span></span>`}</div>
+  $('upcoming').innerHTML=ups.length?ups.slice(0,7).map(u=>{const n=daysTo(u.d),soon=n<=u.it.remind;return`<div class="up${soon?' soon':''}"><div class="date"><b>${u.d.getDate()}</b><small>${MON[u.d.getMonth()]}</small></div><div><b>${esc(u.it.name)}</b><p class="lbl">${u.it.lender?esc(u.it.lender)+' · ':''}${when(n)}</p></div><div class="amt">${fmt(+u.it.amount)}</div></div>`}).join(''):'<div class="empty">No payments in the next 5 weeks.</div>';
+}
+
+/* ---------- payments ---------- */
+function renderPayments(){
+  $('limitLine').textContent=premium()?`${active().length} active · ${fmt(monthlyCredits())} a month`:`Free plan: ${Math.min(S.items.length,LIMIT)} of ${LIMIT} credits used`;
+  $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter));
+  const list=S.items.map(it=>({it,s:status(it)})).filter(x=>filter==='all'||(filter==='done'?x.s.done:!x.s.done)).sort((a,b)=>a.s.done-b.s.done||(a.s.next||0)-(b.s.next||0));
+  $('items').innerHTML=list.length?list.map(({it,s})=>`<div class="card it${s.done?' done':''}">
+    <div class="ithead">${ico(it)}<div><h3>${esc(it.name)}</h3><p class="lbl">${esc(it.lender||'—')} · day ${it.day}</p></div>${s.done?'<span class="tag mint">Paid off</span>':`<span class="amt">${fmt(+it.amount)}<span class="lbl"> /mo</span></span>`}</div>
     <div class="prog"><i style="width:${(s.paid/it.months*100).toFixed(1)}%"></i></div>
-    <div class="kv"><span>Paid</span><span>${s.paid} of ${it.months} months</span><span>Left to pay</span><span>${fmt(s.owed,0)}</span><span>Last payment</span><span>${dstr(s.end)}</span></div>
-    <div class="row" style="margin-top:10px"><button class="link" data-edit="${esc(it.id)}">Edit</button></div></div>`).join(''):'<div class="empty">No credits yet. Tap “Add a credit” to start.</div>';
+    <div class="kv"><span>Paid</span><span>${s.paid} of ${it.months} months</span><span>Left to pay</span><span>${fmt(s.owed,0)}</span><span>${s.done?'Finished':'Last payment'}</span><span>${dstr(s.end)}</span>${s.next?`<span>Next</span><span class="${daysTo(s.next)<=it.remind?'due':''}">${dstr(s.next)}</span>`:''}</div>
+    <div class="row"><button class="link" data-edit="${esc(it.id)}">Edit</button></div></div>`).join(''):`<div class="empty">${filter==='done'?'No credits paid off yet.':'No credits yet. Tap “Add a credit” to start.'}</div>`;
 }
 
 /* ---------- reminders ---------- */
-const notifOK=()=>'Notification'in window&&'serviceWorker'in navigator;
+const notifOK=()=>'Notification'in window&&'serviceWorker'in navigator&&!inClaude;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function renderRem(){
   const rows=[];
-  if(!premium()){rows.push(['Notifications and calendar','Get told before every payment is taken. Part of Premium.','<button class="pri" data-pay>See Premium</button>'])}
+  if(!premium())rows.push(['Notifications and calendar','Get told before every payment is taken. Part of Premium.','<button class="pri" data-pay>See Premium</button>']);
   else{
     if(notifOK()){const p=Notification.permission;
       rows.push(['Notifications',p==='granted'?'On. You are alerted when you open the app'+(installed()?' and, on Android and computers, in the background.':'.'):p==='denied'?'Blocked. Allow notifications for this site in your browser settings.':(isIOS&&!installed()?'On iPhone, install the app first, then turn these on.':'Get an alert before each payment.'),p==='default'&&!(isIOS&&!installed())&&mode==='app'?'<button id="nOn">Turn on</button>':''])}
-    rows.push(['Calendar reminders','Works on every phone: each payment becomes a monthly calendar event with an alarm.','<button id="ics">Add to calendar</button>']);
+    rows.push(['Calendar reminders','Works on every phone: each payment becomes a monthly calendar event with an alarm.',(!inClaude||dl)?'<button id="ics">Add to calendar</button>':'']);
   }
-  if(!installed())rows.push(['Install the app','Get Project Evolve on your home screen, like any other app.','<button id="inst">Install</button>']);
+  if(!installed()&&!inClaude)rows.push(['Install the app','Get it on your home screen, like any other app.','<button id="inst">Install</button>']);
   $('rem').innerHTML=rows.map(r=>`<div><span><b>${r[0]}</b><p>${r[1]}</p></span>${r[2]}</div>`).join('');
   $('nOn')&&($('nOn').onclick=async()=>{try{await Notification.requestPermission()}catch(e){}registerSync();renderRem();notifyDue(true)});
-  $('ics')&&($('ics').onclick=()=>saveFile('project-evolve-reminders.ics',ics(),'text/calendar')&&toast('Open the file to add the reminders to your calendar.'));
+  $('ics')&&($('ics').onclick=async()=>{if(await saveFile('payment-reminders.ics',ics(),'text/calendar'))toast('Open the file to add the reminders to your calendar.')});
   $('inst')&&($('inst').onclick=async()=>{if(installEvt){installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;renderRem()}else if(isIOS)$('dIos').showModal();else toast('Use your browser menu: “Install app” or “Add to Home screen”.')});
 }
 function notifyDue(force){
@@ -552,79 +746,89 @@ async function registerSync(){try{const r=await navigator.serviceWorker.ready;if
 /* ---------- budget ---------- */
 function renderBudget(){
   const inc=income(),cr=monthlyCredits(),pct=inc?cr/inc:0,needs=Math.max(0,inc*.5-cr);
-  $('verdict').className='result'+(pct>.35?' red':'');
-  $('verdict').innerHTML=!inc?'<p>Enter your salary to get advice.</p>':`<p class="lbl">Credits take</p><p class="big ${pct>.35?'due':pct>.2?'warn':'ok'}">${Math.round(pct*100)}%</p><p>of your monthly money (${fmt(cr)} of ${fmt(inc,0)}). ${pct>.35?'That is too high. Avoid new credit and pay off the smallest one first.':pct>.2?'That is okay, but be careful with new credit. Many banks prefer under 35%.':'That is healthy. Experts suggest keeping it under 20–35%.'}</p><p style="margin-top:10px"><b>Room for new credit:</b> <span class="nw">${fmt(Math.max(0,inc*.35-cr),0)}</span> a month at most.</p>`;
-  const parts=[{n:'Credits you already pay',v:cr,c:'var(--red)'},{n:'Rent, food, bills, transport',v:needs,c:'color-mix(in srgb,var(--red) 35%,var(--bg))'},{n:'Free to spend (wants)',v:inc*.3,c:'color-mix(in srgb,var(--teal) 35%,var(--bg))'},{n:'Save every month',v:inc*.2,c:'var(--teal)'}];
+  $('verdict').className='result'+(pct>.35?' bad':'');
+  $('verdict').innerHTML=!inc?'<p>Enter your salary to get advice.</p>':`<p class="lbl">Credits take</p><p class="num ${pct>.35?'due':pct>.2?'warn':'ok'}">${Math.round(pct*100)}%</p><p>of your monthly money (${fmt(cr)} of ${fmt(inc,0)}). ${pct>.35?'That is too high. Avoid new credit and pay off the smallest one first.':pct>.2?'That is okay, but be careful with new credit. Many banks prefer under 35%.':'That is healthy. Experts suggest keeping it under 20–35%.'}</p><p style="margin-top:10px"><b>Room for new credit:</b> <span class="nw">${fmt(Math.max(0,inc*.35-cr),0)}</span> a month at most.</p>`;
+  const parts=[{n:'Credits you already pay',v:cr,c:'#ff5a36'},{n:'Rent, food, bills, transport',v:needs,c:'#ffb199'},{n:'Free to spend (wants)',v:inc*.3,c:'#9db1ff'},{n:'Save every month',v:inc*.2,c:'#0fa47a'}];
   const tot=Math.max(inc,parts.reduce((a,p)=>a+p.v,0))||1;
-  $('split').innerHTML=parts.map(p=>`<i style="width:${(p.v/tot*100).toFixed(2)}%;background:${p.c}"></i>`).join('');
+  $('split').innerHTML=parts.filter(p=>p.v>0).map(p=>`<i style="width:${(p.v/tot*100).toFixed(2)}%;background:${p.c}"></i>`).join('');
   $('legend').innerHTML=parts.map(p=>`<div><em style="background:${p.c}"></em><span>${p.n}</span><span class="amt">${fmt(p.v,0)}</span><span class="pc">${inc?Math.round(p.v/inc*100):0}%</span></div>`).join('')+(cr>inc*.5&&inc?'<p class="due" style="margin-top:8px">Your credits are more than half your income, so there is nothing left for basic needs in this plan.</p>':'');
-  if(!premium()){$('afford').className='result';$('afford').innerHTML=lockBox('See the real cost before you sign','Monthly payment, total interest, and a clear yes or no for your budget.');return}
+  if(!premium()){$('afford').className='';$('afford').innerHTML=lockBox('See the real cost before you sign','Monthly payment, total interest, and a clear yes or no for your budget.');return}
   const price=+$('aPrice').value||0,down=+$('aDown').value||0,n=Math.max(1,+$('aMonths').value||1),r=(+$('aRate').value||0)/1200,P=Math.max(0,price-down);
   const pay=r?P*r/(1-(1+r)**-n):P/n,interest=pay*n-P,room=Math.max(0,inc*.35-cr),ok=pay<=room,after=inc?(cr+pay)/inc:0;
-  $('afford').className='result'+(ok||!inc?'':' red');
-  $('afford').innerHTML=`<p class="lbl">You would pay</p><p class="big">${fmt(pay)}<span class="lbl" style="font-size:18px"> /month</span></p>
+  $('afford').className='result'+(ok||!inc?'':' bad');
+  $('afford').innerHTML=`<p class="lbl">You would pay</p><p class="num">${fmt(pay)}<span class="lbl" style="font-size:18px"> /month</span></p>
    <p>for ${n} months. Total cost <b class="nw">${fmt(pay*n+down,0)}</b>, of which <b class="nw">${fmt(interest,0)}</b> is interest.</p>
    <p style="margin-top:10px" class="${ok?'ok':'due'}"><b>${!inc?'Add your salary to check.':ok?'Yes, this fits your budget.':'No, this is more than you can safely add.'}</b></p>
    <p class="lbl">${inc?`Credits would take ${Math.round(after*100)}% of your income. `:''}${!ok&&inc&&pay>0?`Saving ${fmt(pay,0)} a month instead, you could buy it in about ${Math.ceil(P/pay)} months with no interest.`:''}</p>`;
 }
 
 /* ---------- goals ---------- */
+function ring(p){const r=30,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p));
+  return`<svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" stroke="var(--rule)"/><circle cx="38" cy="38" r="${r}" stroke="${v>=1?'var(--mint)':'#2448d8'}" stroke-linecap="round" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle">${Math.round(v*100)}%</text></svg>`}
 function renderGoals(){
-  $('goalsLocked').hidden=premium();$('goalsBody').hidden=!premium();
+  $('goalsLocked').hidden=premium();$('goalsBody').hidden=!premium();$('addGoal').hidden=!premium();
   if(!premium())return;
   const inc=income(),sv=+S.save||0;
   $('save').max=Math.max(500,Math.ceil(inc/50)*50);$('save').value=sv;
   $('saveVal').textContent=fmt(sv,0);$('yearSave').textContent=fmt(sv*12,0);
-  $('saveHint').textContent=inc?`Experts suggest about 20% of your income: ${fmt(inc*.2,0)} a month for you.`:'Enter your salary in Budget advice first.';
+  $('saveHint').textContent=inc?`Experts suggest about 20% of your income: ${fmt(inc*.2,0)} a month for you.`:'Enter your salary in Budget first.';
   const ending=S.items.map(it=>({it,s:status(it)})).filter(x=>!x.s.done&&x.s.left<=12).sort((a,b)=>a.s.end-b.s.end)[0];
   $('freed').innerHTML=ending?`<b>Tip:</b> your ${esc(ending.it.name)} is paid off in ${MON[ending.s.end.getMonth()]} ${ending.s.end.getFullYear()}. Keep saving its ${fmt(+ending.it.amount)} each month after that.`:'';
   const g=S.goals.filter(x=>x.saved<x.price),share=g.length?sv/g.length:0;
-  $('goalSplit').textContent=S.goals.length?`Your ${fmt(sv,0)} a month is shared equally between ${g.length} open goal${g.length===1?'':'s'}.`:'';
+  $('goalSplit').textContent=S.goals.length?`${fmt(sv,0)} a month, shared equally`:'';
   $('goals').innerHTML=S.goals.length?S.goals.map(x=>{const left=Math.max(0,x.price-x.saved),m=left<=0?0:share>0?Math.ceil(left/share):Infinity,d=new Date(today.getFullYear(),today.getMonth()+(isFinite(m)?m:0),1);
-    return`<div style="padding:14px 0;border-bottom:1px solid var(--rule)"><div class="row" style="justify-content:space-between"><b>${esc(x.name)}</b><span class="amt">${fmt(+x.saved,0)} <span class="lbl">of ${fmt(+x.price,0)}</span></span></div>
-    <div class="prog"><i style="width:${Math.min(100,x.saved/x.price*100).toFixed(1)}%"></i></div>
-    <div class="row" style="justify-content:space-between"><span class="${left<=0?'ok':''}">${left<=0?'Reached!':isFinite(m)?`<b>${m} month${m===1?'':'s'}</b> · ready by ${MON[d.getMonth()]} ${d.getFullYear()}`:'Set a monthly saving to see when'}</span><button class="link" data-goal="${esc(x.id)}">Edit</button></div></div>`}).join(''):'<div class="empty">No goals yet. Add a car, a house deposit or anything else.</div>';
+    return`<div class="goal">${ring(x.saved/x.price)}<div><h3>${esc(x.name)}</h3><p class="lbl">${fmt(+x.saved,0)} of ${fmt(+x.price,0)}</p><p class="${left<=0?'ok':''}" style="font-size:15px">${left<=0?'<b>Reached!</b>':isFinite(m)?`<b>${m} month${m===1?'':'s'}</b> · ${MON[d.getMonth()]} ${d.getFullYear()}`:'Set a monthly saving'}</p><button class="link" data-goal="${esc(x.id)}">Edit</button></div></div>`}).join(''):'<div class="empty">No goals yet. Add a car, a house deposit or anything else.</div>';
   const y=inc*12,cr=monthlyCredits();
   const R=[['Emergency fund',fmt(inc*3,0)+' – '+fmt(inc*6,0),'Save 3 to 6 months of income first, for job loss or repairs.'],
-    ['Car price',`up to ${fmt(y*.35,0)}`,'A car should cost no more than about 35% of a year’s income. Fuel, insurance and repairs come on top.'],
+    ['Car price',`up to ${fmt(y*.35,0)}`,'No more than about 35% of a year’s income. Fuel, insurance and repairs come on top.'],
     ['Home price',`${fmt(y*3,0)} – ${fmt(y*4.5,0)}`,'Many lenders lend about 3 to 4.5 times your yearly income.'],
     ['House deposit',`${fmt(y*.3,0)} – ${fmt(y*.9,0)}`,`10–20% of the home price. At ${fmt(sv,0)} a month, the lower amount takes ${sv?Math.ceil(y*.3/sv):'–'} months.`],
-    ['Monthly credit limit',fmt(Math.max(0,inc*.35-cr),0)+' free',`Keep all credits under about 35% of income (${fmt(inc*.35,0)}). You use ${fmt(cr,0)}.`]];
-  $('rules').innerHTML=inc?R.map(r=>`<div class="card"><p class="lbl">${r[0]}</p><p class="big">${r[1]}</p><p>${r[2]}</p></div>`).join(''):'<div class="empty">Enter your salary in Budget advice to see these.</div>';
+    ['Credit limit',fmt(Math.max(0,inc*.35-cr),0)+' free',`Keep all credits under about 35% of income (${fmt(inc*.35,0)}). You use ${fmt(cr,0)}.`]];
+  $('rules').innerHTML=inc?R.map(r=>`<div class="tile"><p class="lbl">${r[0]}</p><p class="num">${r[1]}</p><p style="font-size:15px">${r[2]}</p></div>`).join(''):'<div class="empty">Enter your salary in Budget to see these.</div>';
 }
 
-/* ---------- screens ---------- */
-function renderHeader(){
-  const inApp=mode!=='auth';
-  $('nav').hidden=!inApp;$('acctBtn').hidden=!inApp;
-  $('auth').hidden=inApp;$('app').hidden=!inApp;
+/* ---------- screens & menus ---------- */
+function renderChrome(){
+  const inApp=mode!=='site';
+  $('site').hidden=inApp;$('appShell').hidden=!inApp;
   $('demoNote').hidden=mode!=='demo';
   $('pastDue').hidden=!(mode==='app'&&sub?.status==='past_due');
-  if(mode==='demo'){$('acctInitial').textContent='→';$('acctLabel').textContent='Log in'}
-  else if(user){$('acctInitial').textContent=(user.email||'?')[0].toUpperCase();$('acctLabel').innerHTML=premium()?'<span class="tag gold">Premium</span>':'Free plan'}
+  const p=premium();
+  $('planTag').innerHTML=mode==='demo'?'<span class="tag">Demo</span>':backend==='claude'?'<span class="tag">Preview</span>':p?'<span class="tag gold">Premium</span>':'<span class="tag">Free plan</span>';
+  $('avatar').textContent=mode==='demo'?'D':backend==='claude'?'✓':(user?.email||'?')[0].toUpperCase();
+  $('whoName').textContent=mode==='demo'?'Demo':backend==='claude'?'Preview':user?.email||'';
+  $('whoPlan').textContent=mode==='demo'?'Example data, nothing saved':backend==='claude'?'Saved privately to your Claude account':p?'Premium':'Free plan';
+  $('menuUpgrade').hidden=p;
+  $$('[data-logout]').forEach(b=>b.textContent=mode==='app'&&backend==='supabase'?'Log out':'Exit to home page');
 }
 function render(){
-  renderHeader();
-  if(mode==='auth')return;
+  renderChrome();
+  if(mode==='site')return;
   $('salary').value=S.salary||'';$('benefits').value=S.benefits||'';$('currency').value=S.currency;
-  renderPayments();renderBudget();renderGoals();renderRem();
+  renderOverview();renderPayments();renderBudget();renderGoals();renderRem();
 }
-function route(){const v=['payments','budget','goals'].includes(location.hash.slice(1))?location.hash.slice(1):'payments';
-  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
-  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+const VIEWS=['overview','payments','budget','goals'];
+function route(){
+  if(mode==='site')return;
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'overview';
+  $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  $$('[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(VIEWS.includes(h))scrollTo(0,0);
+}
 addEventListener('hashchange',route);
-function showAuth(signup=true){mode='auth';S=blank();setTab(signup);render();scrollTo(0,0)}
-function showDemo(){mode='demo';user=null;sub=null;S=sample();render();route();scrollTo(0,0)}
+function showSite(){mode='site';backend=null;S=blank();render();if(VIEWS.includes(location.hash.slice(1)))history.replaceState(null,'',location.pathname);scrollTo(0,0)}
+function showDemo(){mode='demo';backend=null;user=null;sub=null;S=sample();closeDialogs();render();location.hash='overview';route()}
+function closeDialogs(){$$('dialog[open]').forEach(d=>d.close());$$('.drawer').forEach(d=>d.hidden=true);$('acctMenu').hidden=true}
+function openAuth(up){if(inClaude&&!configured)return enterClaude();closeDialogs();setTab(up);$('setupNote').hidden=configured;$('dAuth').showModal();setTimeout(()=>$('aEmail').focus(),50)}
 
-/* ---------- auth ---------- */
+/* ---------- auth (website accounts) ---------- */
 let signup=true;
+const say=(el,t,err)=>{$(el).textContent=t;$(el).className='msg'+(err?' err':'')};
 function setTab(up){signup=up;$('tabUp').setAttribute('aria-selected',up);$('tabIn').setAttribute('aria-selected',!up);
   $('aSubmit').textContent=up?'Create free account':'Log in';$('termsRow').hidden=!up;$('aForgot').hidden=up;$('passHint').hidden=!up;
-  $('aPass').autocomplete=up?'new-password':'current-password';$('aMsg').textContent='';$('aMsg').className='msg'}
+  $('aPass').autocomplete=up?'new-password':'current-password';say('aMsg','')}
 $('tabUp').onclick=()=>setTab(true);$('tabIn').onclick=()=>setTab(false);
-$('aDemo').onclick=showDemo;
-$('demoSignup').onclick=()=>showAuth(true);
-const say=(el,t,err)=>{$(el).textContent=t;$(el).className='msg'+(err?' err':'')};
+$('authClose').onclick=()=>$('dAuth').close();
 const friendly=e=>{const m=(e?.message||'').toLowerCase();
   if(m.includes('invalid login'))return'Email or password is not correct.';
   if(m.includes('already registered')||m.includes('already been registered'))return'This email already has an account. Please log in.';
@@ -653,15 +857,31 @@ $('fPass').onsubmit=async e=>{e.preventDefault();const p=$('newPass').value;if(p
   const{error}=await sb.auth.updateUser({password:p});if(error)return say('passMsg',friendly(error),true);$('dPass').close();toast('Your new password is saved.')};
 
 async function startSession(u){
-  user=u;mode='app';
+  user=u;mode='app';backend='supabase';closeDialogs();
   let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey())||'null')}catch(e){}
-  S=valid(cached)?cached:blank();render();route();
+  S=valid(cached)?cached:blank();render();if(!VIEWS.includes(location.hash.slice(1)))location.hash='overview';route();
   const{data,error}=await sb.from('user_data').select('state').eq('user_id',user.id).maybeSingle();
   if(!error){if(data&&valid(data.state))S=data.state;else{S=valid(cached)?cached:blank();pushRemote()}}
   else setSave('Offline: showing what is saved on this device.');
   await loadSub();persist();notifyDue();
 }
 async function loadSub(){if(!sb||!user)return;const{data}=await sb.from('subscriptions').select('status,plan,current_period_end,cancel_at').eq('user_id',user.id).maybeSingle();sub=data||null;render()}
+
+/* ---------- preview inside Claude: saved privately per person ---------- */
+async function enterClaude(){
+  mode='app';backend='claude';user={id:'claude'};closeDialogs();
+  let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey())||'null')}catch(e){}
+  S=valid(cached)?cached:blank();render();location.hash='overview';route();
+  try{
+    const[d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    if(!d||!u){setSave('Saved on this device.');return}
+    const id=await u.id();if(!id)return;
+    claudeDoc=d.doc('data/users/'+id+'/state');
+    const snap=await claudeDoc.get();const v=snap&&(typeof snap.data==='function'?snap.data():(snap.data??snap));
+    if(valid(v)){S=v;render()}else pushRemote();
+    setSave('Saved privately: only you can see it.');
+  }catch(e){setSave('Saved on this device.')}
+}
 
 /* ---------- payments (Paddle) ---------- */
 let paddleReady=null;
@@ -674,11 +894,11 @@ function loadPaddle(){if(paddleReady)return paddleReady;
   return paddleReady}
 async function localPrices(){try{const P=await loadPaddle();const r=await P.PricePreview({items:[{priceId:C.priceMonthly,quantity:1},{priceId:C.priceYearly,quantity:1}]});
   const li=r.data.details.lineItems;const m=li.find(x=>x.price.id===C.priceMonthly),y=li.find(x=>x.price.id===C.priceYearly);
-  if(m)document.querySelectorAll('.pMonth').forEach(e=>e.textContent=m.formattedTotals.total);
-  if(y)document.querySelectorAll('.pYear').forEach(e=>e.textContent=y.formattedTotals.total)}catch(e){}}
+  if(m)$$('.pMonth').forEach(e=>e.textContent=m.formattedTotals.total);
+  if(y)$$('.pYear').forEach(e=>e.textContent=y.formattedTotals.total)}catch(e){}}
 function openPay(why){
-  if(mode==='demo'){toast('Create a free account first, then you can go Premium.');showAuth(true);return}
-  $('payWhy').textContent=why||'Unlock everything Project Evolve can do.';say('payMsg','');$('dPay').showModal();localPrices()}
+  if(mode!=='app'||backend!=='supabase'){toast(mode==='demo'?'Create a free account first, then you can go Premium.':'Premium is sold on the website version.');if(mode==='demo')openAuth(true);return}
+  closeDialogs();$('payWhy').textContent=why||'Unlock everything the app can do.';say('payMsg','');$('dPay').showModal();localPrices()}
 $('payClose').onclick=()=>$('dPay').close();
 $('payGo').onclick=async()=>{
   const plan=document.querySelector('input[name=plan]:checked').value;
@@ -698,17 +918,18 @@ async function openPortal(){
 
 /* ---------- account ---------- */
 function openAcct(){
-  if(mode==='demo')return showAuth(false);
-  $('acEmail').textContent=user?.email||'';
-  const p=premium(),s=sub;
-  $('acPlan').textContent=p?'Premium ('+(s?.plan==='yearly'?'yearly':'monthly')+')':'Free';
-  $('acPlanSub').textContent=!p?`Up to ${LIMIT} credits. Premium adds reminders, the affordability check and savings goals.`:s?.status==='past_due'?'Your last payment failed: please update your card.':s?.cancel_at?`Cancelled. Premium stays on until ${longDate(s.cancel_at)}.`:s?.current_period_end?`Renews on ${longDate(s.current_period_end)}.`:'';
-  $('acUpgrade').hidden=p;$('acManage').hidden=!p||!s;say('acMsg','');$('dAcct').showModal()}
-$('acctBtn').onclick=openAcct;
+  if(mode==='demo')return openAuth(false);
+  closeDialogs();
+  const p=premium(),s=sub,web=backend==='supabase';
+  $('acEmail').textContent=web?user?.email||'':'Preview inside Claude: your data is saved privately to your Claude account.';
+  $('acPlan').textContent=!web?'Preview (everything unlocked)':p?'Premium ('+(s?.plan==='yearly'?'yearly':'monthly')+')':'Free';
+  $('acPlanSub').textContent=!web?'Logins and Premium payments work on the website version.':!p?`Up to ${LIMIT} credits. Premium adds reminders, the affordability check and savings goals.`:s?.status==='past_due'?'Your last payment failed: please update your card.':s?.cancel_at?`Cancelled. Premium stays on until ${longDate(s.cancel_at)}.`:s?.current_period_end?`Renews on ${longDate(s.current_period_end)}.`:'';
+  $('acUpgrade').hidden=p;$('acManage').hidden=!web||!p||!s;
+  $('acPass').closest('div').hidden=!web;$('acDelete').closest('div').hidden=!web;
+  say('acMsg','');$('dAcct').showModal()}
 $('acClose').onclick=()=>$('dAcct').close();
-$('acLogout').onclick=async()=>{$('dAcct').close();await sb?.auth.signOut();try{localStorage.removeItem(cacheKey())}catch(e){}idbPut(null)};
+async function logout(){closeDialogs();if(backend==='supabase'&&sb){await sb.auth.signOut();try{localStorage.removeItem(cacheKey())}catch(e){}idbPut(null)}else showSite()}
 $('acPass').onclick=async()=>{const{error}=await sb.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+location.pathname});say('acMsg',error?friendly(error):'We sent a link to '+user.email+'.',!!error)};
-$('acBackup').onclick=()=>{$('dAcct').close();$('bText').value=JSON.stringify(S,null,1);$('bMsg').textContent='';$('dBackup').showModal()};
 $('acDelete').onclick=()=>{$('dAcct').close();$('delConfirm').value='';$('delGo').disabled=true;say('delMsg','');$('dDel').showModal()};
 $('delConfirm').oninput=e=>{$('delGo').disabled=e.target.value.trim().toUpperCase()!=='DELETE'};
 $('delCancel').onclick=()=>$('dDel').close();
@@ -716,29 +937,45 @@ $('delGo').onclick=async()=>{$('delGo').disabled=true;say('delMsg','Deleting…'
   const{data,error}=await sb.functions.invoke('account',{body:{action:'delete'}});
   if(error||!data?.ok){say('delMsg','Could not delete your account. Please try again or contact us.',true);$('delGo').disabled=false;return}
   try{localStorage.removeItem(cacheKey())}catch(e){}idbPut(null);$('dDel').close();await sb.auth.signOut();toast('Your account has been deleted.')};
+$('avatar').onclick=e=>{e.stopPropagation();const m=$('acctMenu');m.hidden=!m.hidden;$('avatar').setAttribute('aria-expanded',!m.hidden)};
 
-/* ---------- edits ---------- */
+/* ---------- one click handler for every button ---------- */
 function toast(msg,fn){$('toastT').textContent=msg;undo=fn||null;$('toastU').hidden=!fn;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),6000)}
 $('toastU').onclick=()=>{if(undo){undo();undo=null;commit()}$('toast').classList.remove('on')};
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(!t.closest('#acctMenu')&&!t.closest('#avatar'))$('acctMenu').hidden=true;
+  const dr=t.closest('[data-drawer]');if(dr){$(dr.dataset.drawer).hidden=false;return}
+  if(t.classList.contains('drawer'))t.hidden=true;
+  if(t.closest('[data-close]'))$$('.drawer').forEach(d=>d.hidden=true);
+  if(t.closest('[data-signup]'))return openAuth(true);
+  if(t.closest('[data-login]'))return openAuth(false);
+  if(t.closest('[data-demo]'))return showDemo();
+  if(t.closest('[data-add]'))return openItem(null);
+  if(t.closest('[data-acct]'))return openAcct();
+  if(t.closest('[data-backup]')){closeDialogs();$('bText').value=JSON.stringify(S,null,1);$('bMsg').textContent='';$('dBackup').showModal();return}
+  if(t.closest('[data-logout]'))return logout();
+  if(t.closest('[data-pay]'))return openPay();
+  if(t.closest('[data-portal]'))return openPortal();
+  const ed=t.closest('[data-edit]');if(ed)return openItem(ed.dataset.edit);
+  const gl=t.closest('[data-goal]');if(gl)return openGoal(gl.dataset.goal);
+  const go=t.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
+  if(t.closest('[data-go-rem]'))$('remCard').scrollIntoView({behavior:'smooth',block:'center'});
+  const fl=t.closest('[data-filter]');if(fl){filter=fl.dataset.filter;renderPayments()}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('acctMenu').hidden=true;$$('.drawer').forEach(d=>d.hidden=true)}});
+
+/* ---------- edits ---------- */
 ['salary','benefits'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=Math.max(0,+e.target.value||0);if(!S.save)S.save=Math.round(income()*.2/10)*10;commit()}));
 $('currency').onchange=e=>{S.currency=e.target.value;commit()};
 ['aPrice','aDown','aMonths','aRate'].forEach(k=>$(k).addEventListener('input',renderBudget));
 $('save').addEventListener('input',e=>{S.save=+e.target.value;$('saveVal').textContent=fmt(S.save,0);renderGoals()});
 $('save').addEventListener('change',commit);
-document.addEventListener('click',e=>{
-  if(e.target.closest('[data-add]'))openItem(null);
-  const ed=e.target.closest('[data-edit]');if(ed)openItem(ed.dataset.edit);
-  const go=e.target.closest('[data-go]');if(go)location.hash=go.dataset.go;
-  if(e.target.closest('[data-go-rem]'))$('remCard').scrollIntoView({behavior:'smooth',block:'center'});
-  const gl=e.target.closest('[data-goal]');if(gl)openGoal(gl.dataset.goal);
-  if(e.target.closest('[data-pay]')){$('dAcct').open&&$('dAcct').close();openPay()}
-  if(e.target.closest('[data-portal]'))openPortal();
-});
 
 let editId=null;
 function openItem(id){
   if(!id&&!premium()&&S.items.length>=LIMIT)return openPay(`The Free plan tracks up to ${LIMIT} credits. Go Premium to add as many as you need.`);
-  editId=id;const it=S.items.find(x=>x.id===id)||{name:'',lender:'',amount:'',day:today.getDate(),start:ym(today,1),months:12,remind:3};
+  closeDialogs();editId=id;const it=S.items.find(x=>x.id===id)||{name:'',lender:'',amount:'',day:today.getDate(),start:ym(today,1),months:12,remind:3};
   $('dItemT').textContent=id?'Edit credit':'Add a credit';$('iDel').hidden=!id;
   $('iName').value=it.name;$('iLender').value=it.lender;$('iAmount').value=it.amount;$('iDay').value=it.day;$('iStart').value=it.start;$('iMonths').value=it.months;$('iRemind').value=it.remind;$('dItem').showModal()}
 $('iCancel').onclick=()=>$('dItem').close();
@@ -758,45 +995,44 @@ $('fGoal').onsubmit=e=>{e.preventDefault();const g={id:goalId||'g'+Date.now().to
 $('gDel').onclick=()=>{const i=S.goals.findIndex(x=>x.id===goalId);if(i<0)return;const[r]=S.goals.splice(i,1);$('dGoal').close();commit();toast(`Deleted ${r.name}.`,()=>S.goals.splice(i,0,r))};
 
 /* ---------- files: calendar & backup ---------- */
-function saveFile(name,text,mime){
+async function saveFile(name,text,mime){
+  if(dl){try{await dl.save({filename:name,data:text});return true}catch(e){toast('Download was cancelled.');return false}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return true}catch(e){toast('This browser cannot save files.');return false}}
-function ics(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Project Evolve//EN','CALSCALE:GREGORIAN'];
+function ics(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//'+C.appName+'//EN','CALSCALE:GREGORIAN'];
   const stamp=dkey(now)+`T${pad(now.getHours())}${pad(now.getMinutes())}00`;
   const clean=s=>String(s).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');
   for(const it of S.items){const s=status(it);if(s.done)continue;
     const by=it.day>28?`BYMONTHDAY=${[...Array(it.day-27)].map((_,i)=>28+i).join(',')};BYSETPOS=-1`:`BYMONTHDAY=${it.day}`;
-    L.push('BEGIN:VEVENT',`UID:${it.id}-${dkey(s.next)}@project-evolve`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${dkey(s.next)}`,
+    L.push('BEGIN:VEVENT',`UID:${it.id}-${dkey(s.next)}@payment-reminders`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${dkey(s.next)}`,
       `RRULE:FREQ=MONTHLY;${by};COUNT=${s.left}`,`SUMMARY:${clean(it.name)} payment ${clean(fmt(+it.amount))}${it.lender?' ('+clean(it.lender)+')':''}`,
       `DESCRIPTION:Monthly payment${it.lender?' to '+clean(it.lender):''}. Make sure the money is in your account.`,
       'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${clean(it.name)} payment soon`,`TRIGGER:-P${it.remind}D`,'END:VALARM','END:VEVENT')}
   L.push('END:VCALENDAR');return L.join('\r\n')}
 $('bClose').onclick=()=>$('dBackup').close();
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('bText').value);$('bMsg').textContent='Copied.'}catch(e){$('bText').select();$('bMsg').textContent='Select all and copy the text above.'}};
-$('bFile').onclick=()=>saveFile('project-evolve-backup.json',JSON.stringify(S,null,1),'application/json');
-$('bRestore').onclick=()=>{try{const v=JSON.parse($('bText').value);if(!valid(v))throw 0;const old=S;S=Object.assign(blank(),v);$('dBackup').close();commit();toast('Backup restored.',()=>{S=old})}catch(e){$('bMsg').textContent='That text is not a Project Evolve backup.'}};
+$('bFile').onclick=()=>saveFile('backup.json',JSON.stringify(S,null,1),'application/json');
+$('bRestore').onclick=()=>{try{const v=JSON.parse($('bText').value);if(!valid(v))throw 0;const old=S;S=Object.assign(blank(),v);$('dBackup').close();commit();toast('Backup restored.',()=>{S=old})}catch(e){$('bMsg').textContent='That text is not a backup from this app.'}};
 $('iosClose').onclick=()=>$('dIos').close();
 
 /* ---------- installable app ---------- */
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(mode!=='auth')renderRem()});
-addEventListener('appinstalled',()=>{toast('Project Evolve is installed.');if(mode!=='auth')renderRem()});
-if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(mode!=='site')renderRem()});
+addEventListener('appinstalled',()=>{toast('The app is installed.');if(mode!=='site')renderRem()});
+if(!inClaude&&'serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{if(document.visibilityState==='visible')notifyDue()},36e5);
+if(inClaude)Promise.resolve(window.claude?.use?.('downloads')).then(d=>{dl=d||null}).catch(()=>{});
 
 /* ---------- start ---------- */
-$('setupNote').hidden=configured;
-if(!configured){showAuth(true)}
-else{
-  showAuth(true);
+showSite();
+if(configured){
   sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{say('passMsg','');$('dPass').showModal()},0);
     const u=session?.user||null;
     if(u&&u.id!==user?.id)setTimeout(()=>startSession(u),0);
-    else if(!u&&user)setTimeout(()=>{user=null;sub=null;showAuth(false)},0);
+    else if(!u&&user&&backend==='supabase')setTimeout(()=>{user=null;sub=null;showSite()},0);
   });
   if(paidConfigured)localPrices();
 }
-route();
 }
 </script>
 </body>

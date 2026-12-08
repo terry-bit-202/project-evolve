@@ -6,8 +6,8 @@ window.EVOLVE_CONFIG = {
   appName: 'Project Evolve',
 
   // Supabase → Project Settings → API
-  supabaseUrl: '',          // e.g. 'https://abcdefghijkl.supabase.co'
-  supabaseAnonKey: '',      // the "anon public" key
+  supabaseUrl: 'https://wlhvbqrwnvgrbuuhdtlk.supabase.co',          // e.g. 'https://abcdefghijkl.supabase.co'
+  supabaseAnonKey: 'sb_publishable_GZM4d8052KTg82bzL9HPaQ_MuJuf4Mu',    // the publishable (or "anon public") key
 
   // Paddle → Developer tools → Authentication → Client-side tokens
   paddleEnvironment: 'sandbox',   // 'sandbox' while testing, 'production' when live

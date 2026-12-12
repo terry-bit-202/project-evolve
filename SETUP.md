@@ -12,6 +12,8 @@ You will set up 3 free accounts. It takes about 1 hour the first time. Test ever
 
 ---
 
+> **Security:** read `SECURITY-REVIEW.md`. After any update of `supabase/schema.sql`, run it again in the SQL Editor (it never deletes data). If you change `freeCreditLimit` in `config.js`, change the same number in `supabase/schema.sql`.
+
 ## Step 1: Put the app online (Netlify)
 
 1. Go to **https://app.netlify.com/drop** and create a free account.

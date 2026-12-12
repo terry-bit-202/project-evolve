@@ -57,9 +57,28 @@ Deno.serve(async (req) => {
   const occurredAt: string = event.occurred_at ?? new Date().toISOString();
 
   // Ignore events that arrive out of order (an older event after a newer one).
-  const { data: existing } = await admin.from("subscriptions").select("last_event_at").eq("user_id", userId).maybeSingle();
+  const { data: existing } = await admin.from("subscriptions")
+    .select("last_event_at, paddle_subscription_id, status").eq("user_id", userId).maybeSingle();
   if (existing?.last_event_at && new Date(existing.last_event_at) > new Date(occurredAt)) {
     return new Response("Stale event", { status: 200 });
+  }
+
+  // A subscription that already belongs to another account is never moved.
+  if (s.id) {
+    const { data: owner } = await admin.from("subscriptions").select("user_id").eq("paddle_subscription_id", s.id).maybeSingle();
+    if (owner && owner.user_id !== userId) {
+      console.warn("Subscription belongs to another account; ignored", s.id);
+      return new Response("Ignored", { status: 200 });
+    }
+  }
+
+  // A second, inactive subscription (for example one someone else bought and cancelled for this account)
+  // must never switch off this person's active Premium.
+  const ACTIVE = ["active", "trialing", "past_due"];
+  if (existing?.paddle_subscription_id && existing.paddle_subscription_id !== s.id &&
+      ACTIVE.includes(existing.status) && !ACTIVE.includes(s.status)) {
+    console.warn("Inactive event for a different subscription; Premium kept", s.id);
+    return new Response("Ignored", { status: 200 });
   }
 
   const interval = s.items?.[0]?.price?.billing_cycle?.interval;

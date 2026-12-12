@@ -1,7 +1,9 @@
 // Project Evolve service worker: works offline and checks for payments due soon.
-const CACHE = 'evolve-v5';
+const CACHE = 'evolve-v6';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './terms.html', './privacy.html', './refund.html',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
+  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
+  './vendor/supabase-js-2.45.4/supabase.js', './vendor/supabase-js-2.45.4/591.supabase.js', './vendor/fonts/fonts.css',
+  './vendor/fonts/inter-latin-wght-normal.woff2', './vendor/fonts/plus-jakarta-sans-latin-wght-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

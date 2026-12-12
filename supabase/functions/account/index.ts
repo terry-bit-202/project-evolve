@@ -1,6 +1,7 @@
 // Account actions for a logged-in person:
 //   { action: "portal" } -> link to Paddle's page to change card, switch plan or cancel
-//   { action: "delete" } -> cancel Premium straight away and delete the account and all its data
+//   { action: "delete", password } -> after checking the password again, cancel Premium straight away
+//                                     and delete the account and all its data
 // Secrets needed: PADDLE_API_KEY, PADDLE_ENV ("sandbox" or "production"), SITE_URL (e.g. https://project-evolve.netlify.app).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -59,6 +60,15 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "delete") {
+    // Ask for the password again, so a stolen or forgotten-open session cannot delete the account.
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!password || !user.email) return json({ error: "Please enter your password." }, 400);
+    const check = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error: wrong } = await check.auth.signInWithPassword({ email: user.email, password });
+    if (wrong) return json({ error: "That password is not correct." }, 403);
+
     // Stop future payments first, so nobody is charged after deleting their account.
     if (sub?.paddle_subscription_id && ["active", "trialing", "past_due", "paused"].includes(sub.status)) {
       const r = await paddle(`/subscriptions/${sub.paddle_subscription_id}/cancel`, { effective_from: "immediately" });

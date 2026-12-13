@@ -20,10 +20,13 @@ export type SubscriptionRow = {
 };
 
 // The three database steps the webhook needs (the real one uses Supabase; tests use a fake).
+export type SaveResult = "ok" | "no-user" | "error";
+
 export interface Store {
   byUser(userId: string): Promise<{ last_event_at: string | null; paddle_subscription_id: string | null; status: string } | null>;
   ownerOf(subscriptionId: string): Promise<string | null>;
-  save(row: SubscriptionRow): Promise<boolean>;
+  // "ok", "no-user" (that account no longer exists) or "error"
+  save(row: SubscriptionRow): Promise<SaveResult>;
 }
 
 export function supabaseStore(): Store {
@@ -44,8 +47,9 @@ export function supabaseStore(): Store {
     },
     async save(row) {
       const { error } = await admin.from("subscriptions").upsert(row, { onConflict: "user_id" });
+      if (error?.code === "23503") return "no-user"; // that account was deleted
       if (error) console.error("Could not save subscription", error);
-      return !error;
+      return error ? "error" : "ok";
     },
   };
 }
@@ -142,7 +146,12 @@ export async function handle(req: Request, store: Store, secret: string): Promis
       updated_at: new Date().toISOString(),
     };
 
-    if (!(await store.save(row))) return new Response("Database error", { status: 500 }); // Paddle will retry
+    const saved = await store.save(row);
+    if (saved === "no-user") { // that account no longer exists (deleted): nothing to switch on
+      console.warn("Subscription for an unknown account; ignored", s.id);
+      return new Response("No user", { status: 200 }); // 200 so Paddle does not keep retrying
+    }
+    if (saved === "error") return new Response("Database error", { status: 500 }); // Paddle will retry
   } catch (e) {
     console.error("Database error", e);
     return new Response("Database error", { status: 500 }); // Paddle will retry

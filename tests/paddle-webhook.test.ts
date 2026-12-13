@@ -7,6 +7,7 @@ import { assertEquals } from "jsr:@std/assert@1";
 (Deno as any).serve = () => {};
 const { handle, hmacHex, verifyPaddleSignature } = await import("../supabase/functions/paddle-webhook/index.ts");
 type Row = import("../supabase/functions/paddle-webhook/index.ts").SubscriptionRow;
+type SaveResult = import("../supabase/functions/paddle-webhook/index.ts").SaveResult;
 
 const SECRET = "pdl_ntfset_test_secret";
 const USER = "6f1c2c5e-6b7a-4c1e-9a55-1d2f3e4a5b6c";
@@ -18,7 +19,7 @@ function memoryStore() {
     rows,
     byUser: (u: string) => Promise.resolve(rows.get(u) ?? null),
     ownerOf: (id: string) => Promise.resolve([...rows.values()].find((r) => r.paddle_subscription_id === id)?.user_id ?? null),
-    save: (r: Row) => { rows.set(r.user_id, r); return Promise.resolve(true); },
+    save: (r: Row) => { rows.set(r.user_id, r); return Promise.resolve("ok" as SaveResult); },
   };
 }
 
@@ -130,10 +131,16 @@ Deno.test("events without our user id, or not about subscriptions, are acknowled
 
 Deno.test("database trouble answers 500 so Paddle retries", async () => {
   const db = memoryStore();
-  db.save = () => Promise.resolve(false);
+  db.save = () => Promise.resolve("error" as SaveResult);
   assertEquals((await send(db, subEvent("subscription.created"))).status, 500);
   db.byUser = () => Promise.reject(new Error("down"));
   assertEquals((await send(db, subEvent("subscription.created"))).status, 500);
+});
+
+Deno.test("a deleted account is acknowledged so Paddle stops retrying", async () => {
+  const db = memoryStore();
+  db.save = () => Promise.resolve("no-user" as SaveResult);
+  assertEquals(await send(db, subEvent("subscription.created")), { status: 200, text: "No user" });
 });
 
 Deno.test("missing secret is reported, not silently accepted", async () => {

@@ -83,6 +83,9 @@ begin
 end;
 $$;
 
+-- Only the database itself runs this check; nobody can call it directly.
+revoke execute on function public.enforce_free_credit_limit() from public, anon, authenticated;
+
 drop trigger if exists user_data_free_limit on public.user_data;
 create trigger user_data_free_limit
   before insert or update on public.user_data

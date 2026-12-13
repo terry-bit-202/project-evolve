@@ -261,7 +261,7 @@ footer p{margin-top:16px;opacity:.75}
       <h1>Know every payment before it leaves your account.</h1>
       <p class="sub">Keep track of what you pay back each month (your car, phone, TV or laptop), get reminded before the money is taken, and see what you can save for.</p>
       <div class="row"><button class="white" data-signup>Get started free</button><button class="ghost" style="color:#fff;border-color:rgba(255,255,255,.5)" data-demo>Try the demo</button></div>
-      <div class="trust"><span>✓ Free plan, no card needed</span><span>✓ Phone and computer</span><span>✓ Private: we never see your bank</span></div>
+      <div class="trust"><span>✓ <span class="trialDays">15</span> days of Premium free, no card needed</span><span>✓ Phone and computer</span><span>✓ Private: we never see your bank</span></div>
     </div>
     <div class="phone" aria-hidden="true"><div class="screen">
       <p class="lbl" style="margin-bottom:10px">Good morning</p>
@@ -296,7 +296,7 @@ footer p{margin-top:16px;opacity:.75}
 
   <section class="sect webpay" id="pricing"><div class="wrap">
     <h2>Simple pricing</h2>
-    <p class="intro">Start free. Upgrade when you want reminders and savings planning.</p>
+    <p class="intro">Every new account gets <b><span class="trialDays">15</span> days of Premium free</b>, with no card needed. After that, stay on Free or upgrade.</p>
     <div class="prices">
       <div class="price"><h3>Free</h3><p class="num">0</p><p class="lbl">Forever</p>
         <ul><li>Up to <span class="freeLimit">2</span> credits</li><li>Next payment and 5-week view</li><li>12-month payment chart</li><li>Budget check from your salary</li></ul>
@@ -313,6 +313,7 @@ footer p{margin-top:16px;opacity:.75}
       <details><summary>Do I need to connect my bank?</summary><p>No. You type in your credits yourself. We never see your bank account or your card.</p></details>
       <details><summary>How do the reminders work?</summary><p>Premium sends notifications on your phone or computer, and can add every payment to your calendar with an alarm, so you are reminded even when the app is closed.</p></details>
       <details><summary>Is the advice financial advice?</summary><p>No. It uses well-known rules of thumb, like keeping credits under about 35% of your income. Always check with your bank before signing a credit.</p></details>
+      <details><summary>Is there a free trial?</summary><p>Yes. Every new account gets all Premium features free for <span class="trialDays">15</span> days, with no card or payment details. When the trial ends you simply continue on the Free plan and keep your data.</p></details>
       <details class="webpay"><summary>Can I cancel Premium?</summary><p>Yes, any time from your account. Premium stays on until the end of the period you paid for. New subscriptions have a 14-day money-back guarantee.</p></details>
       <details><summary>Which currencies work?</summary><p>More than 30, including euro, dollar, pound, naira, cedi, shilling, rand, CFA franc, rupee and real.</p></details>
     </div>
@@ -353,6 +354,7 @@ footer p{margin-top:16px;opacity:.75}
 
   <main class="app wrap">
     <div id="demoNote" class="note" hidden><p>You are trying the <b>demo</b> with example data. Nothing is saved.</p><button class="pri" data-signup>Create free account</button></div>
+    <div id="trialNote" class="note" hidden><p id="trialText"></p><button class="pri webpay" data-pay>Go Premium</button><button class="ghost" id="trialHide" aria-label="Hide this message">✕</button></div>
     <div id="pastDue" class="note coral" hidden><p>Your last Premium payment did not go through. Please update your card to keep Premium.</p><button data-portal>Update payment</button></div>
     <div id="alerts"></div>
 
@@ -573,7 +575,7 @@ footer p{margin-top:16px;opacity:.75}
 <script src="vendor/supabase-js-2.45.4/supabase.js"></script>
 <script>
 {
-const C=Object.assign({appName:'Project Evolve',freeCreditLimit:2,paddleEnvironment:'sandbox',priceLabelMonthly:'€2.99',priceLabelYearly:'€29.99',supportEmail:''},window.EVOLVE_CONFIG||{});
+const C=Object.assign({appName:'Project Evolve',freeCreditLimit:2,trialDays:15,paddleEnvironment:'sandbox',priceLabelMonthly:'€2.99',priceLabelYearly:'€29.99',supportEmail:''},window.EVOLVE_CONFIG||{});
 const $=id=>document.getElementById(id);
 const $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -583,6 +585,7 @@ const ym=(d,add=0)=>{const x=new Date(d.getFullYear(),d.getMonth()+add,1);return
 const dkey=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
 const KEY='project-evolve';
 const LIMIT=Math.max(1,+C.freeCreditLimit||2);
+const TRIAL=Math.max(0,Math.round(+C.trialDays||0));
 const inClaude=!!window.claude||/claude/i.test(location.hostname);
 const CUR=['EUR','USD','GBP','CHF','CAD','AUD','NZD','ZAR','NGN','GHS','KES','UGX','TZS','RWF','XOF','XAF','MAD','EGP','INR','PHP','BRL','MXN','COP','JPY','CNY','AED','SAR','PLN','SEK','NOK','DKK','TRY'];
 
@@ -592,6 +595,7 @@ $$('.appName').forEach(e=>e.textContent=C.appName);
 $('currency').innerHTML=CUR.map(c=>`<option>${c}</option>`).join('');
 $('yr').textContent=today.getFullYear();
 $$('.freeLimit').forEach(e=>e.textContent=LIMIT);
+$$('.trialDays').forEach(e=>e.textContent=TRIAL);
 $$('.pMonth').forEach(e=>e.textContent=C.priceLabelMonthly);
 $$('.pYear').forEach(e=>e.textContent=C.priceLabelYearly);
 if(C.supportEmail){$('supportLink').href='mailto:'+C.supportEmail;$('supportLink').title=C.supportEmail}
@@ -631,7 +635,12 @@ if(storeApp)document.documentElement.classList.add('store');
 let mode='site',backend=null,S=blank(),sb=null,user=null,sub=null,undo=null,installEvt=null,saveTimer=null,pending=false,claudeDoc=null,dl=null,filter='active';
 const configured=!!(C.supabaseUrl&&C.supabaseAnonKey&&window.supabase);
 const paidConfigured=!!(C.paddleClientToken&&C.priceMonthly&&C.priceYearly);
-const premium=()=>mode==='demo'||backend==='claude'||['active','trialing','past_due'].includes(sub?.status);
+const paid=()=>['active','trialing','past_due'].includes(sub?.status);
+/* Free trial: every new website account has Premium for TRIAL days from sign-up (the database checks the same rule). */
+const trialEnd=()=>{if(backend!=='supabase'||!TRIAL||!user?.created_at)return null;const t=Date.parse(user.created_at);return isNaN(t)?null:new Date(t+TRIAL*864e5)};
+const inTrial=()=>!paid()&&!!trialEnd()&&Date.now()<trialEnd();
+const trialLeft=()=>{const e=trialEnd();return e?Math.max(0,Math.ceil((e-Date.now())/864e5)):0};
+const premium=()=>mode==='demo'||backend==='claude'||paid()||inTrial();
 
 /* ---------- storage ---------- */
 const cacheKey=()=>KEY+':'+(user?.id||'none');
@@ -707,8 +716,8 @@ function renderOverview(){
     return{d,t:S.items.reduce((a,it)=>{const k=idx-startIdx(it);return a+(k>=0&&k<it.months?+it.amount:0)},0)}});
   const mx=Math.max(1,...months.map(m=>m.t));
   $('bars').innerHTML=months.map((m,i)=>`<div class="bar${i===0?' cur':''}"><b>${m.t?fmt(m.t,0):'–'}</b><i style="height:${(m.t/mx*80).toFixed(1)}%"></i><small>${MON[m.d.getMonth()]}</small></div>`).join('');
-  const first=months[0].t,last=months[11].t,ld=months[11].d;
-  $('barsLine').textContent=!first&&!last?'No payments planned.':first===last?`About ${fmt(first,0)} leaves every month.`:last<first?`Falls from ${fmt(first,0)} to ${fmt(last,0)} a month by ${MON[ld.getMonth()]} ${ld.getFullYear()} as credits end.`:`Rises to ${fmt(last,0)} a month.`;
+  const firstPaid=months.find(m=>m.t),last=months[11].t,ld=months[11].d,first=firstPaid?firstPaid.t:0;
+  $('barsLine').textContent=!firstPaid?'No payments planned.':first===last?`About ${fmt(first,0)} leaves every month.`:last<first?`Falls from ${fmt(first,0)} to ${fmt(last,0)} a month by ${MON[ld.getMonth()]} ${ld.getFullYear()} as credits end.`:`Rises to ${fmt(last,0)} a month.`;
   const horizon=new Date(today);horizon.setDate(horizon.getDate()+35);const ups=[];
   for(const{it,s}of list){for(let k=s.paid;k<it.months;k++){const d=dueOf(it,k);if(d>horizon)break;ups.push({it,d,k})}}
   ups.sort((a,b)=>a.d-b.d);
@@ -717,7 +726,7 @@ function renderOverview(){
 
 /* ---------- payments ---------- */
 function renderPayments(){
-  $('limitLine').textContent=premium()?`${active().length} active · ${fmt(monthlyCredits())} a month`:`Free plan: ${Math.min(S.items.length,LIMIT)} of ${LIMIT} credits used`;
+  $('limitLine').textContent=inTrial()?`Free trial: unlimited credits for ${trialLeft()} more day${trialLeft()===1?'':'s'}`:premium()?`${active().length} active · ${fmt(monthlyCredits())} a month`:`Free plan: ${Math.min(S.items.length,LIMIT)} of ${LIMIT} credits used`;
   $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter));
   const list=S.items.map(it=>({it,s:status(it)})).filter(x=>filter==='all'||(filter==='done'?x.s.done:!x.s.done)).sort((a,b)=>a.s.done-b.s.done||(a.s.next||0)-(b.s.next||0));
   $('items').innerHTML=list.length?list.map(({it,s})=>`<div class="card it${s.done?' done':''}">
@@ -806,13 +815,25 @@ function renderChrome(){
   $('site').hidden=inApp;$('appShell').hidden=!inApp;
   $('demoNote').hidden=mode!=='demo';
   $('pastDue').hidden=!(mode==='app'&&sub?.status==='past_due');
-  const p=premium();
-  $('planTag').innerHTML=mode==='demo'?'<span class="tag">Demo</span>':backend==='claude'?'<span class="tag">Preview</span>':p?'<span class="tag gold">Premium</span>':'<span class="tag">Free plan</span>';
+  const p=premium(),tr=inTrial(),left=trialLeft();
+  renderTrialNote();
+  $('planTag').innerHTML=mode==='demo'?'<span class="tag">Demo</span>':backend==='claude'?'<span class="tag">Preview</span>':tr?`<span class="tag mint">Trial · ${left} day${left===1?'':'s'} left</span>`:p?'<span class="tag gold">Premium</span>':'<span class="tag">Free plan</span>';
   $('avatar').textContent=mode==='demo'?'D':backend==='claude'?'✓':(user?.email||'?')[0].toUpperCase();
   $('whoName').textContent=mode==='demo'?'Demo':backend==='claude'?'Preview':user?.email||'';
-  $('whoPlan').textContent=mode==='demo'?'Example data, nothing saved':backend==='claude'?'Saved privately to your Claude account':p?'Premium':'Free plan';
-  $('menuUpgrade').hidden=p||storeApp;
+  $('whoPlan').textContent=mode==='demo'?'Example data, nothing saved':backend==='claude'?'Saved privately to your Claude account':tr?`Free trial of Premium: ${left} day${left===1?'':'s'} left`:p?'Premium':'Free plan';
+  $('menuUpgrade').hidden=(p&&!tr)||storeApp;
   $$('[data-logout]').forEach(b=>b.textContent=mode==='app'&&backend==='supabase'?'Log out':'Exit to home page');
+}
+function renderTrialNote(){
+  const n=$('trialNote'),e=trialEnd();
+  if(mode!=='app'||!e||paid()){n.hidden=true;return}
+  const k=KEY+'-trialnote:'+user.id,ended=Date.now()>=e,stamp=ended?'ended':dkey(today);
+  let hidden='';try{hidden=localStorage.getItem(k)||''}catch(x){}
+  if(hidden===stamp){n.hidden=true;return}
+  const left=trialLeft(),until=e.toLocaleDateString(undefined,{day:'numeric',month:'long'});
+  $('trialText').textContent=ended?`Your ${TRIAL}-day free trial has ended. You are on the Free plan now: your data is kept, and you can track up to ${LIMIT} credits.`:`Free trial: all Premium features for ${left} more day${left===1?'':'s'} (until ${until}). No card needed.`;
+  n.classList.toggle('coral',ended);n.hidden=false;
+  $('trialHide').onclick=()=>{try{localStorage.setItem(k,stamp)}catch(x){}n.hidden=true};
 }
 function render(){
   renderChrome();
@@ -935,11 +956,11 @@ async function openPortal(){
 function openAcct(){
   if(mode==='demo')return openAuth(false);
   closeDialogs();
-  const p=premium(),s=sub,web=backend==='supabase';
+  const p=premium(),s=sub,web=backend==='supabase',tr=inTrial(),e=trialEnd();
   $('acEmail').textContent=web?user?.email||'':'Preview inside Claude: your data is saved privately to your Claude account.';
-  $('acPlan').textContent=!web?'Preview (everything unlocked)':p?'Premium ('+(s?.plan==='yearly'?'yearly':'monthly')+')':'Free';
-  $('acPlanSub').textContent=!web?'Logins and Premium payments work on the website version.':!p?`Up to ${LIMIT} credits. Premium adds reminders, the affordability check and savings goals.`:s?.status==='past_due'?'Your last payment failed: please update your card.':s?.cancel_at?`Cancelled. Premium stays on until ${longDate(s.cancel_at)}.`:s?.current_period_end?`Renews on ${longDate(s.current_period_end)}.`:'';
-  $('acUpgrade').hidden=p||storeApp;$('acManage').hidden=!web||!p||!s||storeApp;
+  $('acPlan').textContent=!web?'Preview (everything unlocked)':tr?'Free trial (Premium)':p?'Premium ('+(s?.plan==='yearly'?'yearly':'monthly')+')':'Free';
+  $('acPlanSub').textContent=!web?'Logins and Premium payments work on the website version.':tr?`All Premium features until ${longDate(e)}. After that you continue on the Free plan (up to ${LIMIT} credits) unless you go Premium.`:!p?`Up to ${LIMIT} credits. Premium adds reminders, the affordability check and savings goals.`:s?.status==='past_due'?'Your last payment failed: please update your card.':s?.cancel_at?`Cancelled. Premium stays on until ${longDate(s.cancel_at)}.`:s?.current_period_end?`Renews on ${longDate(s.current_period_end)}.`:'';
+  $('acUpgrade').hidden=(p&&!tr)||storeApp;$('acManage').hidden=!web||!p||!s||storeApp;
   $('acPass').closest('div').hidden=!web;$('acDelete').closest('div').hidden=!web;
   say('acMsg','');$('dAcct').showModal()}
 $('acClose').onclick=()=>$('dAcct').close();

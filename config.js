@@ -21,8 +21,12 @@ window.EVOLVE_CONFIG = {
   priceLabelMonthly: '€2.99',
   priceLabelYearly: '€29.99',
 
-  // How many credits the Free plan can track
+  // How many credits the Free plan can track (also change it in supabase/schema.sql)
   freeCreditLimit: 2,
+
+  // Free trial: every new account gets Premium for this many days, no card needed
+  // (also change it in supabase/schema.sql; 0 switches the trial off)
+  trialDays: 15,
 
   // Shown in the footer and legal pages
   supportEmail: 'support@example.com',

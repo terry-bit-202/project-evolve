@@ -47,16 +47,20 @@ revoke all on table public.subscriptions from anon;
 revoke insert, update, delete, truncate, references, trigger on table public.subscriptions from authenticated;
 
 -- 3. The Free plan limit, checked by the database (not only by the app), so it cannot be skipped.
---    Free accounts can store at most 2 credits; Premium (active, trialing or past_due) has no limit.
+--    Free accounts can store at most 2 credits. No limit for Premium (active, trialing or past_due)
+--    or during the free trial (the first 15 days after sign-up, counted by the server's clock).
 --    People who drop back to Free keep the credits they already have; they just cannot add more.
---    If you change freeCreditLimit in config.js, change the number 2 below too.
+--    If you change freeCreditLimit or trialDays in config.js, change the numbers below too.
+--    It runs with the database owner's rights only to read the sign-up date in auth.users.
 create or replace function public.enforce_free_credit_limit()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 declare
   free_limit constant int := 2;
+  trial_days constant int := 15;
   new_count int := case when jsonb_typeof(new.state -> 'items') = 'array' then jsonb_array_length(new.state -> 'items') else 0 end;
   old_count int := 0;
 begin
@@ -68,6 +72,10 @@ begin
   end if;
   if exists (select 1 from public.subscriptions s
              where s.user_id = new.user_id and s.status in ('active', 'trialing', 'past_due')) then
+    return new;
+  end if;
+  if exists (select 1 from auth.users u
+             where u.id = new.user_id and u.created_at > now() - make_interval(days => trial_days)) then
     return new;
   end if;
   raise exception 'The Free plan can track up to % credits. Upgrade to Premium to add more.', free_limit

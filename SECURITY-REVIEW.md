@@ -45,6 +45,8 @@ Also done:
 
 ---
 
+> **Update 13 Dec 2026:** a free 15-day trial was added. The database also enforces it: unlimited credits only during the first 15 days after sign-up, measured by the server's clock, so changing the phone's date doesn't help. Run `schema.sql` again to switch it on.
+
 ## 3. What you need to do in Supabase (about 10 minutes)
 
 1. **Run the updated database rules** (needed to switch on fixes 1, 7 and 9):

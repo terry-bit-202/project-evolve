@@ -1,5 +1,5 @@
 // Project Evolve service worker: works offline and checks for payments due soon.
-const CACHE = 'evolve-v6';
+const CACHE = 'evolve-v7';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './terms.html', './privacy.html', './refund.html',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './vendor/supabase-js-2.45.4/supabase.js', './vendor/supabase-js-2.45.4/591.supabase.js', './vendor/fonts/fonts.css',

@@ -100,6 +100,9 @@ Paddle pays out to bank accounts (and in some countries through Payoneer) in mos
 
 ## What Free and Premium include
 
+**Free trial:** every new account gets all Premium features for **15 days**, with no card needed (`trialDays` in `config.js` and `trial_days` in `supabase/schema.sql`: keep both the same). Afterwards the account continues on Free and keeps its data.
+
+
 | | Free | Premium (2.99/month or 29.99/year) |
 |---|---|---|
 | Credits tracked | 2 (change `freeCreditLimit` in `config.js`) | Unlimited |

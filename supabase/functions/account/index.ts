@@ -68,6 +68,7 @@ Deno.serve(async (req) => {
     });
     const { error: wrong } = await check.auth.signInWithPassword({ email: user.email, password });
     if (wrong) return json({ error: "That password is not correct." }, 403);
+    await check.auth.signOut({ scope: "local" }).catch(() => {}); // close the extra login the check just opened
 
     // Stop future payments first, so nobody is charged after deleting their account.
     if (sub?.paddle_subscription_id && ["active", "trialing", "past_due", "paused"].includes(sub.status)) {

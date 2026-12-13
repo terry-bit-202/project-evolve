@@ -1,5 +1,7 @@
 # Project Evolve: how to switch on accounts and subscriptions
 
+> **Launching on your own website?** Follow `LAUNCH.md` instead: it covers the same steps in launch order, with Netlify connected to GitHub (no drag and drop) and your own domain.
+
 You will set up 3 free accounts. It takes about 1 hour the first time. Test everything with **fake payments first** (Paddle "sandbox"), then switch to real payments.
 
 | Service | What it does | Cost |

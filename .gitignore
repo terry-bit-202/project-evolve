@@ -1,0 +1,8 @@
+# Secret settings: never upload these
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.temp/
+.netlify/
+.DS_Store

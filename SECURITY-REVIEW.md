@@ -47,9 +47,20 @@ Also done:
 
 > **Update 13 Dec 2026:** a free 15-day trial was added. The database also enforces it: unlimited credits only during the first 15 days after sign-up, measured by the server's clock, so changing the phone's date doesn't help. Run `schema.sql` again to switch it on.
 
+> **Follow-up check, 13 Dec 2026:** all 9 fixes above were confirmed in the code. 4 more small gaps were found and fixed:
+>
+> | # | Severity | Problem | Fix | Status |
+> |---|---|---|---|---|
+> | 10 | Small | The app had no **Content Security Policy**. If hidden code ever got into the page, it could load outside scripts or send your users' data to another server. | The page now only loads code from your own site and Paddle, and only talks to Supabase and Paddle (tested: other servers are blocked, logins and the demo still work). | ✅ Fixed |
+> | 11 | Small | Checking the password before **deleting an account** opened an extra login session that was never closed. | The extra session is closed straight after the check. | ✅ Fixed |
+> | 12 | Small | If Paddle sent a payment message for an **account that had been deleted**, the webhook answered with an error, so Paddle kept retrying for days. | Such messages are now accepted and ignored. | ✅ Fixed |
+> | 13 | Small | The database function that enforces the Free limit could be **called directly** by logged-in users (harmless, but not needed). | Only the database itself can run it now (tested: the Free limit still works). | ✅ Fixed, needs `schema.sql` run again |
+>
+> Not testable here: Paddle's checkout window with the new page rules, because Paddle isn't set up yet. Check it during the Paddle sandbox test. If the payment window stays blank, tell Claude.
+
 ## 3. What you need to do in Supabase (about 10 minutes)
 
-1. **Run the updated database rules** (needed to switch on fixes 1, 7 and 9):
+1. **Run the updated database rules** (needed to switch on fixes 1, 7, 9 and 13, and the free trial):
    Supabase → **SQL Editor** → **New query** → paste everything from
    `https://github.com/terry-bit-202/project-evolve/blob/main/supabase/schema.sql` → **Run**.
    It's safe to run: it **doesn't delete any data**.

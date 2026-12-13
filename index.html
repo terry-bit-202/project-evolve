@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Content Security Policy: the page may only load code from this site and Paddle, and only talk to Supabase and Paddle.
+   If injected code ever ran, it could not load outside scripts or send data to other servers.
+   Not applied in the preview inside Claude, which needs its own connections. */
+if(!window.claude&&!/claude/i.test(location.hostname)){const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';
+m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.paddle.com https://public.profitwell.com; style-src 'self' 'unsafe-inline' https://cdn.paddle.com; img-src 'self' data: blob: https://*.paddle.com; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.paddle.com https://*.profitwell.com; frame-src https://*.paddle.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+document.head.appendChild(m)}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Project Evolve</title>
 <meta name="description" content="Track your monthly credits, get reminded before every payment, and plan what you can save for.">

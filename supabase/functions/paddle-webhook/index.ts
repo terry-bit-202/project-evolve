@@ -95,6 +95,10 @@ Deno.serve(async (req) => {
   };
 
   const { error } = await admin.from("subscriptions").upsert(row, { onConflict: "user_id" });
+  if (error?.code === "23503") { // that account no longer exists (deleted): nothing to switch on
+    console.warn("Subscription for an unknown account; ignored", s.id);
+    return new Response("No user", { status: 200 }); // 200 so Paddle does not keep retrying
+  }
   if (error) {
     console.error("Could not save subscription", error);
     return new Response("Database error", { status: 500 }); // Paddle will retry

@@ -1,5 +1,7 @@
 # Project Evolve: how to switch on accounts and subscriptions
 
+> Just need the Paddle values? The short list of exactly what to paste, and where, is in [README.md](README.md#paddle-exactly-what-to-paste-and-where).
+
 You will set up 3 free accounts. It takes about 1 hour the first time. Test everything with **fake payments first** (Paddle "sandbox"), then switch to real payments.
 
 | Service | What it does | Cost |
@@ -90,7 +92,7 @@ If Premium does not switch on: Paddle → *Notifications* → your destination �
 
 1. Create your real Paddle account: https://login.paddle.com/signup. Paddle will review your website. It must show **pricing** (it already does), **Terms**, **Privacy** and **Refund** pages (included: fill in your company name and email in `config.js` and have them checked).
 2. Redo step 3 in the live account (new product, prices, client token starting with `live_`, API key, notification destination, secret).
-3. In `config.js`: `paddleEnvironment: 'production'` and the live token and price IDs.
+3. In `config.js`: the live token (starts with `live_`, which switches the app to real payments) and the live price IDs. Setting `paddleEnvironment: 'production'` too keeps things clear.
 4. In Supabase secrets: `PADDLE_ENV=production` and the live `PADDLE_API_KEY` and `PADDLE_WEBHOOK_SECRET`.
 5. Upload to Netlify again.
 

@@ -920,10 +920,12 @@ async function enterClaude(){
 
 /* ---------- payments (Paddle) ---------- */
 let paddleReady=null;
+/* Sandbox or live follows the client token (test_… = sandbox, live_… = real payments), so the two can never be mixed up. */
+const paddleSandbox=/^test_/.test(C.paddleClientToken||'')||(!/^live_/.test(C.paddleClientToken||'')&&C.paddleEnvironment!=='production');
 function loadPaddle(){if(paddleReady)return paddleReady;
   paddleReady=new Promise((res,rej)=>{if(!paidConfigured)return rej(new Error('Payments are not switched on yet.'));
     const s=document.createElement('script');s.src='https://cdn.paddle.com/paddle/v2/paddle.js';
-    s.onload=()=>{try{if(C.paddleEnvironment!=='production')Paddle.Environment.set('sandbox');
+    s.onload=()=>{try{if(paddleSandbox)Paddle.Environment.set('sandbox');
       Paddle.Initialize({token:C.paddleClientToken,eventCallback:ev=>{if(ev.name==='checkout.completed')onPaid()}});res(window.Paddle)}catch(e){rej(e)}};
     s.onerror=()=>{paddleReady=null;rej(new Error('Could not reach the payment service. Check your connection.'))};document.head.appendChild(s)});
   return paddleReady}
@@ -944,7 +946,7 @@ $('payGo').onclick=async()=>{
   catch(e){say('payMsg',e.message||'Payment could not start.',true)}
   $('payGo').disabled=false};
 async function onPaid(){toast('Thank you! Switching on Premium…');
-  for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,2000));await loadSub();if(premium()){toast('Premium is on. Enjoy!');try{Paddle.Checkout.close()}catch(e){}return}}
+  for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,2000));await loadSub();if(paid()){toast('Premium is on. Enjoy!');try{Paddle.Checkout.close()}catch(e){}return}}
   toast('Payment received. Premium will switch on in a moment: please reopen the app.')}
 async function openPortal(){
   say('acMsg','Opening…');

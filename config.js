@@ -10,7 +10,7 @@ window.EVOLVE_CONFIG = {
   supabaseAnonKey: 'sb_publishable_GZM4d8052KTg82bzL9HPaQ_MuJuf4Mu',    // the publishable (or "anon public") key
 
   // Paddle → Developer tools → Authentication → Client-side tokens
-  paddleEnvironment: 'sandbox',   // 'sandbox' while testing, 'production' when live
+  paddleEnvironment: 'sandbox',   // 'sandbox' while testing, 'production' when live (a test_ or live_ token below decides it anyway)
   paddleClientToken: '',          // starts with 'test_' (sandbox) or 'live_' (production)
 
   // Paddle → Catalog → Products → Project Evolve Premium → Prices
